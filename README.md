@@ -185,7 +185,7 @@ docs/                    формат данных, versification.md, скрин
 <div align="center">
 
 Код — MIT (<a href="LICENSE">LICENSE</a>).
-Шрифт PT Serif — OFL (<a href="assets/OFL.txt">assets/OFL.txt</a>).
+Шрифт PT Serif — OFL (<a href="assets/OFL.txt">assets/OFL.txt</a>).<br>
 Тексты Писания принадлежат azbyka.ru, bible.com
 и соответствующим правообладателям.
 
