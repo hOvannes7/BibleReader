@@ -1,7 +1,7 @@
 ﻿<h1 align="center">Bible Reader</h1>
 
 <p align="center">
-  <a href="https://github.com/hOvannes7/BibleReader/releases"><img src="https://img.shields.io/github/v/release/hOvannes7/BibleReader?style=flat-square" alt="Release"></a>
+  <a href="https://github.com/hOvannes7/BibleReader/releases"><img src="https://img.shields.io/github/v/release/hOvannes7/BibleReader?style=flat-square&cacheSeconds=3600" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License: MIT"></a>
   <a href="#скачать"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?style=flat-square" alt="Platform"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
@@ -15,12 +15,12 @@
   (Qt): один exe, без установки и браузера.
 </p>
 
-<p align="center">
-  <em>Дополненная, более красивая и чуть более «прожорливая» версия читалки
+<h6 align="center">
+  <sub><em>Дополненная, более красивая и чуть более «прожорливая» версия читалки
   <strong>Bible Reader</strong>, написанной на Rust. Предыдущая версия —
   <a href="https://github.com/hOvannes7/Bible-Reader">hOvannes7/Bible-Reader</a> —
-  легче и рассчитана на слабые компьютеры.</em>
-</p>
+  легче и рассчитана на слабые компьютеры.</em></sub>
+</h6>
 
 ![Bible Reader — настольная читалка Библии](docs/hero.jpg)
 
@@ -275,9 +275,11 @@ docs/                    описание формата данных, скри�
 
 <div align="center">
 
-Код — MIT (<a href="LICENSE">LICENSE</a>).<br>
-Шрифт PT Serif — OFL (<a href="assets/OFL.txt">assets/OFL.txt</a>).<br>
-Тексты Писания принадлежат azbyka.ru, bible.com и соответствующим правообладателям и в репозиторий не входят.<br>
-Второканонические книги `en` — World English Bible Updated with Deuterocanon (<a href="https://ebible.org/engwebu/">eBible.org</a>, общественное достояние).
+Код — MIT (<a href="LICENSE">LICENSE</a>).
+Шрифт PT Serif — OFL (<a href="assets/OFL.txt">assets/OFL.txt</a>).
+Тексты Писания принадлежат azbyka.ru, bible.com
+и соответствующим правообладателям и в репозиторий не входят.
+Второканонические книги <code>en</code> — World English Bible Updated with Deuterocanon
+(<a href="https://ebible.org/engwebu/">eBible.org</a>, общественное достояние).
 
 </div>
