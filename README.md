@@ -28,10 +28,13 @@
 ## Скачать
 
 Готовая сборка для Windows 10/11 x64 лежит в разделе
-[**Releases**](https://github.com/hOvannes7/BibleReader/releases). Если вы ни разу
-ничего не скачивали с GitHub — посмотрите
-[видео-урок (1:16, MP4)](https://github.com/hOvannes7/BibleReader/releases/download/v2.0.0/BibleReader-install-lesson.mp4);
-ниже те же шаги текстом.
+[**Releases**](https://github.com/hOvannes7/BibleReader/releases).
+
+Видео-урок для тех, кто ни разу ничего не скачивал с GitHub (1:16):
+
+https://github.com/user-attachments/assets/79ec8776-d48f-4e51-9a9f-85eceeee6cc2
+
+Ниже те же шаги текстом.
 
 1. На странице репозитория справа найдите раздел
    [**Releases**](https://github.com/hOvannes7/BibleReader/releases) и откройте его.
