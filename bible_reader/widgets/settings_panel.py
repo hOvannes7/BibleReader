@@ -1,14 +1,13 @@
-"""Выдвижная панель настроек: тема, типографика, интерфейс, библиотека, о приложении."""
+﻿"""Выдвижная панель настроек: тема, типографика, интерфейс, библиотека, о приложении."""
 from __future__ import annotations
 
 from typing import Any, Callable, Optional
 
-from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPen
+from PySide6.QtCore import QCoreApplication, QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPen, QWheelEvent
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
-    QComboBox,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -25,7 +24,52 @@ from .. import i18n, icons, theme
 from ..data import Library
 from ..settings import APP_VERSION, Settings
 from ..theme import Palette
-from .common import SegmentedControl, icon_button, set_button_icon
+from .common import RoundedComboBox, SegmentedControl, icon_button, set_button_icon
+
+
+class WheelSafeSlider(QSlider):
+    """Ползунок не меняет значение от колеса мыши — колесо листает настройки."""
+
+    def wheelEvent(self, event):  # noqa: N802
+        # Передаём колесо в QScrollArea настроек, чтобы панель продолжала
+        # прокручиваться, когда курсор оказался над ползунком.
+        parent = self.parentWidget()
+        while parent is not None and not isinstance(parent, QScrollArea):
+            parent = parent.parentWidget()
+        if parent is None:
+            event.ignore()
+            return
+        viewport = parent.viewport()
+        local = viewport.mapFromGlobal(event.globalPosition().toPoint())
+        forwarded = QWheelEvent(
+            QPointF(local),
+            event.globalPosition(),
+            event.pixelDelta(),
+            event.angleDelta(),
+            event.buttons(),
+            event.modifiers(),
+            event.phase(),
+            event.inverted(),
+            event.source(),
+        )
+        QCoreApplication.sendEvent(viewport, forwarded)
+        event.accept()
+
+
+class WheelValueLabel(QLabel):
+    """Числовое значение параметра: колесо над ним меняет значение ползунка."""
+
+    stepRequested = Signal(int)
+
+    def wheelEvent(self, event):  # noqa: N802
+        delta = event.angleDelta().y()
+        if delta == 0:
+            delta = event.pixelDelta().y()
+        if delta == 0:
+            event.ignore()
+            return
+        self.stepRequested.emit(1 if delta > 0 else -1)
+        event.accept()
 
 
 class ThemeSwatch(QPushButton):
@@ -111,11 +155,12 @@ class SettingsPanel(QFrame):
         self._sliders: dict[str, tuple[QSlider, QLabel, Callable[[int], Any], Callable[[int], str]]] = {}
         self._theme_swatches: dict[str, ThemeSwatch] = {}
         self._icon_buttons: dict[str, QPushButton] = {}
-        self._lang_combo: Optional[QComboBox] = None
+        self._lang_combo: Optional[RoundedComboBox] = None
         self._serif_seg: Optional[SegmentedControl] = None
         self._mode_seg: Optional[SegmentedControl] = None
         self._check_numbers: Optional[QCheckBox] = None
         self._check_zach: Optional[QCheckBox] = None
+        self._check_sync_scroll: Optional[QCheckBox] = None
         self._theme_group: Optional[QButtonGroup] = None
         self._icon_group: Optional[QButtonGroup] = None
 
@@ -189,6 +234,7 @@ class SettingsPanel(QFrame):
         self._mode_seg = None
         self._check_numbers = None
         self._check_zach = None
+        self._check_sync_scroll = None
         self._theme_group = None
         self._icon_group = None
 
@@ -211,17 +257,20 @@ class SettingsPanel(QFrame):
         head = QHBoxLayout()
         head.setContentsMargins(0, 0, 0, 0)
         lbl = QLabel(title, row)
-        val_lbl = QLabel("", row)
+        val_lbl = WheelValueLabel("", row)
         val_lbl.setObjectName("Value")
         head.addWidget(lbl)
         head.addStretch(1)
         head.addWidget(val_lbl)
         rl.addLayout(head)
-        slider = QSlider(Qt.Orientation.Horizontal, row)
+        slider = WheelSafeSlider(Qt.Orientation.Horizontal, row)
         slider.setRange(minv, maxv)
         slider.setSingleStep(step)
         slider.setPageStep(step * 2)
         slider.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        val_lbl.stepRequested.connect(
+            lambda direction, s=slider: s.setValue(s.value() + direction * s.singleStep())
+        )
         rl.addWidget(slider)
         parent_layout.addWidget(row)
 
@@ -319,6 +368,10 @@ class SettingsPanel(QFrame):
         self._check_zach.setChecked(self.settings.show_zach)
         self._check_zach.toggled.connect(self._on_zach_toggled)
         lay.addWidget(self._check_zach)
+        self._check_sync_scroll = QCheckBox(s.sync_scroll, card)
+        self._check_sync_scroll.setChecked(self.settings.sync_scroll)
+        self._check_sync_scroll.toggled.connect(self._on_sync_scroll_toggled)
+        lay.addWidget(self._check_sync_scroll)
         self.body_layout.addWidget(card)
 
         # ── интерфейс ──
@@ -333,7 +386,7 @@ class SettingsPanel(QFrame):
         lang_row = QHBoxLayout()
         lang_row.setContentsMargins(0, 0, 0, 0)
         lang_lbl = QLabel(s.language, card)
-        self._lang_combo = QComboBox(card)
+        self._lang_combo = RoundedComboBox(card)
         self._lang_combo.setMinimumWidth(150)
         self._lang_combo.setCursor(Qt.CursorShape.PointingHandCursor)
         self._lang_combo.blockSignals(True)
@@ -473,6 +526,8 @@ class SettingsPanel(QFrame):
                 self._check_numbers.setChecked(self.settings.show_verse_numbers)
             if self._check_zach is not None:
                 self._check_zach.setChecked(self.settings.show_zach)
+            if self._check_sync_scroll is not None:
+                self._check_sync_scroll.setChecked(self.settings.sync_scroll)
             if self._lang_combo is not None:
                 idx = self._lang_combo.findData(self.settings.lang)
                 if idx >= 0:
@@ -548,6 +603,10 @@ class SettingsPanel(QFrame):
     def _on_zach_toggled(self, checked: bool) -> None:
         if not self._updating:
             self.settingChanged.emit("show_zach", checked)
+
+    def _on_sync_scroll_toggled(self, checked: bool) -> None:
+        if not self._updating:
+            self.settingChanged.emit("sync_scroll", checked)
 
     def _on_lang_changed(self, idx: int) -> None:
         if self._updating or idx < 0 or self._lang_combo is None:

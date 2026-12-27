@@ -98,15 +98,9 @@ class Sidebar(QWidget):
         root.setContentsMargins(14, 14, 8, 12)
         root.setSpacing(10)
 
-        self.search = QLineEdit(self)
-        self.search.setObjectName("SidebarSearch")
-        self.search.setClearButtonEnabled(True)
-        self.search.textChanged.connect(self._on_filter_changed)
-        self._search_action = self.search.addAction(
-            icons.icon("search", self._palette.text_dim, 16),
-            QLineEdit.ActionPosition.LeadingPosition,
-        )
-        root.addWidget(self.search)
+        # Текст поиска книги живёт в шапке программы (поле «Найти книгу»);
+        # сайдбар получает текст через set_search_query()
+        self.search_query: str = ""
 
         self.scroll = QScrollArea(self)
         self.scroll.setObjectName("SidebarScroll")
@@ -141,18 +135,18 @@ class Sidebar(QWidget):
     # ── внешний вид ──
     def apply_palette(self, pal: Palette) -> None:
         self._palette = pal
-        self._search_action.setIcon(icons.icon("search", pal.text_dim, 16))
 
     def retranslate(self, lang: Optional[str] = None) -> None:
         if lang:
+            if lang == self._lang and self._book_rows:
+                # Язык не изменился — дерево уже с нужными подписями,
+                # не пересобираем 77 строк на старте повторно.
+                return
             self._lang = lang
-        s = i18n.s(self._lang)
-        self.search.setPlaceholderText(s.find_book)
         self.rebuild()
 
     def update_strings_only(self, lang: str) -> None:
         self._lang = lang
-        self.search.setPlaceholderText(i18n.s(lang).find_book)
 
     # ── состояние ──
     def set_state(
@@ -175,7 +169,12 @@ class Sidebar(QWidget):
             self.update_chapter_marks()
             self.rebuild_progress()
 
-    def _on_filter_changed(self, _text: str) -> None:
+    def set_search_query(self, query: str) -> None:
+        """Фильтр книг из поля «Найти книгу» в шапке."""
+        query = query or ""
+        if query == self.search_query:
+            return
+        self.search_query = query
         self.rebuild()
 
     def _book_matches(self, book: canon.Book, query: str) -> bool:
@@ -188,7 +187,7 @@ class Sidebar(QWidget):
     def rebuild(self) -> None:
         s = i18n.s(self._lang)
         pal = self._palette
-        query = self.search.text().strip()
+        query = self.search_query.strip()
         old = self.scroll.verticalScrollBar().value()
 
         while self.list_layout.count():
@@ -351,5 +350,9 @@ class Sidebar(QWidget):
             QTimer.singleShot(0, lambda: self.scroll.ensureWidgetVisible(row, 0, 60))
 
     def focus_search(self) -> None:
-        self.search.setFocus()
-        self.search.selectAll()
+        # поле поиска теперь в шапке; метод оставлен для совместимости
+        win = self.window()
+        tb = getattr(win, "topbar", None)
+        if tb is not None:
+            tb.book_search.setFocus()
+            tb.book_search.selectAll()

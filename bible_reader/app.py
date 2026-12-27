@@ -6,12 +6,16 @@ from dataclasses import fields as dataclass_fields
 from typing import Optional
 
 from PySide6.QtCore import (
+    QCoreApplication,
     QEvent,
+    QPoint,
+    QPointF,
     QPropertyAnimation,
     Qt,
     QTimer,
     Signal,
 )
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
@@ -143,6 +147,121 @@ class ReaderArea(QWidget):
         lay.addWidget(self.footer, 0)
 
         self.toast = Toast(self)
+        self._sync_scroll = False
+        self._syncing_scroll = False
+        self.pane_main.view.verticalScrollBar().valueChanged.connect(
+            lambda value: self._on_scroll_value_changed(0, value)
+        )
+        self.pane_second.view.verticalScrollBar().valueChanged.connect(
+            lambda value: self._on_scroll_value_changed(1, value)
+        )
+        self._install_wheel_forwarding()
+
+    # ── синхронная прокрутка двух переводов ──
+    def sync_scroll_active(self) -> bool:
+        return self._sync_scroll
+
+    def configure_sync_scroll(self) -> None:
+        """Включает синхронный скролл и убирает полосу прокрутки у первого перевода."""
+        active = bool(
+            getattr(self.settings, "parallel", False)
+            and getattr(self.settings, "sync_scroll", False)
+            and not self.pane_second.isHidden()
+        )
+        self._sync_scroll = active
+        # Полосу не убираем из раскладки (иначе меняется ширина текста и он
+        # дёргается) — просто делаем её невидимой, место остаётся занятым.
+        self.pane_main.view.set_scrollbar_hidden(active)
+        if active:
+            self._sync_scroll_from(0)
+
+    def _on_scroll_value_changed(self, pane_idx: int, value: int) -> None:
+        if not self._sync_scroll or self._syncing_scroll:
+            return
+        self._sync_scroll_from(pane_idx)
+
+    def _sync_scroll_from(self, pane_idx: int) -> None:
+        if self.pane_second.isHidden():
+            return
+        src = self.pane_main if pane_idx == 0 else self.pane_second
+        dst = self.pane_second if pane_idx == 0 else self.pane_main
+        src_bar = src.view.verticalScrollBar()
+        dst_bar = dst.view.verticalScrollBar()
+        src_max = src_bar.maximum()
+        dst_max = dst_bar.maximum()
+        if dst_max <= 0:
+            target = 0
+        elif src_max <= 0:
+            target = 0
+        else:
+            target = int(round(src_bar.value() * dst_max / src_max))
+        self._syncing_scroll = True
+        try:
+            if dst_bar.value() != target:
+                dst_bar.setValue(target)
+        finally:
+            self._syncing_scroll = False
+
+    def _install_wheel_forwarding(self) -> None:
+        """Колёсико над любой частью области чтения (шапки колонок, поля,
+        нижняя панель, разделитель) прокручивает текст нужной колонки."""
+        self.installEventFilter(self)
+        for w in self.findChildren(QWidget):
+            w.installEventFilter(self)
+
+    def _is_native_scroll_widget(self, widget: QWidget) -> bool:
+        for pane in (self.pane_main, self.pane_second):
+            view = pane.view
+            # Только сам viewport и полосы прокрутки умеют крутить текст сами.
+            # Клик/колесо по полям ChapterView (viewportMargins) приходят в сам
+            # QTextBrowser, откуда колесо надо переслать в его viewport.
+            if (
+                widget is view.viewport()
+                or widget is view.verticalScrollBar()
+                or widget is view.horizontalScrollBar()
+            ):
+                return True
+        return False
+
+    def _pane_for_wheel(self, source: QWidget, global_pos: QPointF) -> ReaderPane:
+        if not self.pane_second.isVisible():
+            return self.pane_main
+        w: Optional[QWidget] = source
+        while w is not None and w is not self:
+            if w is self.pane_second:
+                return self.pane_second
+            if w is self.pane_main:
+                return self.pane_main
+            w = w.parentWidget()
+        second_left = self.pane_second.mapToGlobal(QPoint(0, 0)).x()
+        return self.pane_second if global_pos.x() >= second_left else self.pane_main
+
+    def eventFilter(self, obj, event):  # noqa: N802
+        if (
+            event.type() == QEvent.Type.Wheel
+            and isinstance(obj, QWidget)
+            and (obj is self or self.isAncestorOf(obj))
+        ):
+            if self._is_native_scroll_widget(obj):
+                return super().eventFilter(obj, event)
+            pane = self._pane_for_wheel(obj, event.globalPosition())
+            vp = pane.view.viewport()
+            local = vp.mapFromGlobal(event.globalPosition().toPoint())
+            forwarded = QWheelEvent(
+                QPointF(local),
+                event.globalPosition(),
+                event.pixelDelta(),
+                event.angleDelta(),
+                event.buttons(),
+                event.modifiers(),
+                event.phase(),
+                event.inverted(),
+                event.source(),
+            )
+            QCoreApplication.sendEvent(vp, forwarded)
+            event.accept()
+            return True
+        return super().eventFilter(obj, event)
 
     def panes(self) -> tuple[ReaderPane, ReaderPane]:
         return self.pane_main, self.pane_second
@@ -178,6 +297,7 @@ class MainWindow(QMainWindow):
         self._focus_verse: Optional[int] = None
         self._highlight_query: str = ""
         self._fullscreen = False
+        self._window_state_restored = False
 
         self._save_timer = QTimer(self)
         self._save_timer.setSingleShot(True)
@@ -187,6 +307,7 @@ class MainWindow(QMainWindow):
         self._setup_window()
         self._build_ui()
         self._wire()
+        self._sync_topbar_toggles()
         self._setup_resize_handles()
 
         self._apply_theme(initial=True)
@@ -205,7 +326,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(s.app_title)
         self.setWindowIcon(icons.app_icon(self.settings.icon))
         self.resize(1400, 900)
-        self.setMinimumSize(1000, 640)
+        self.setMinimumSize(1120, 640)
 
     def _setup_resize_handles(self) -> None:
         E = Qt.Edge
@@ -286,6 +407,10 @@ class MainWindow(QMainWindow):
         v.addWidget(self.body, 1)
 
         self.sidebar.setVisible(self.settings.sidebar_open)
+        self.topbar.set_sidebar_open(self.settings.sidebar_open)
+        self.topbar.set_center_anchor_provider(self._topbar_anchor_x)
+        self.reader_area.footer.set_center_anchor_provider(self._footer_anchor_x)
+        self.reader_area.splitter.splitterMoved.connect(self._on_splitter_moved)
 
         self.settings_panel = SettingsPanel(self.library, self.settings, root)
         self.settings_panel.hide()
@@ -311,7 +436,8 @@ class MainWindow(QMainWindow):
         tb.addressClicked.connect(self.open_navigator)
         tb.translationChanged.connect(self.set_translation)
         tb.parallelToggled.connect(self.set_parallel)
-        tb.searchClicked.connect(self.open_find)
+        tb.searchClicked.connect(self.toggle_find)
+        tb.bookSearchChanged.connect(self._on_book_search_changed)
         tb.bookmarksClicked.connect(self.open_bookmarks)
         tb.themeToggled.connect(self.quick_theme)
         tb.settingsClicked.connect(self.toggle_settings)
@@ -488,22 +614,27 @@ class MainWindow(QMainWindow):
         second = self.reader_area.pane_second
         self.topbar.set_parallel_checked(st.parallel)
         if st.parallel:
-            # шапки у обеих колонок — заголовки глав на одной высоте
+            # шапки у обеих колонок: выбор перевода слева в каждой,
+            # заголовки глав на одной высоте
             main_pane.set_header_visible(True, st.translation)
-            main_pane.header_label.setVisible(False)
             second.set_header_visible(True, st.parallel_translation)
-            second.header_label.setVisible(True)
             second.show()
             QTimer.singleShot(0, self._equalize_splitter)
         else:
             main_pane.set_header_visible(False)
             second.hide()
             second.set_header_visible(False)
+        self.reader_area.configure_sync_scroll()
+        QTimer.singleShot(0, self._refresh_centering)
 
     def _equalize_splitter(self) -> None:
         sp = self.reader_area.splitter
         w = max(200, sp.width() // 2)
         sp.setSizes([w, w])
+        QTimer.singleShot(0, self._refresh_centering)
+
+    def _on_splitter_moved(self, *_args) -> None:
+        self._refresh_centering()
 
     # ───────────────────────────── отрисовка ─────────────────────────────
     def _render_all(self, keep_scroll: bool = False) -> None:
@@ -515,7 +646,10 @@ class MainWindow(QMainWindow):
             self._render_pane(1, keep_scroll=keep_scroll)
         self._sync_sidebar()
         self._update_chrome()
+        if st.parallel or self.reader_area.sync_scroll_active():
+            self.reader_area.configure_sync_scroll()
         self.schedule_save()
+        QTimer.singleShot(0, self._refresh_centering)
 
     def _render_pane(self, pane_idx: int, keep_scroll: bool = False) -> None:
         st = self.settings
@@ -620,6 +754,9 @@ class MainWindow(QMainWindow):
         if ref is not None:
             self.go_to(ref[0], ref[1])
 
+    def _on_book_search_changed(self, text: str) -> None:
+        self.sidebar.set_search_query(text)
+
     def _on_sidebar_book(self, book_idx: int) -> None:
         self.go_to(book_idx, 1)
 
@@ -651,6 +788,8 @@ class MainWindow(QMainWindow):
         if self._sel_pane == 1:
             self._clear_selection()
         self._render_pane(1, keep_scroll=False)
+        if self.reader_area.sync_scroll_active():
+            self.reader_area.configure_sync_scroll()
         self.schedule_save()
 
     def set_parallel(self, flag: bool) -> None:
@@ -674,7 +813,26 @@ class MainWindow(QMainWindow):
         st = self.settings
         st.sidebar_open = not st.sidebar_open
         self.sidebar.setVisible(st.sidebar_open)
+        self.topbar.set_sidebar_open(st.sidebar_open)
+        self._sync_topbar_toggles()
+        QTimer.singleShot(0, self._refresh_centering)
         self.schedule_save()
+
+    def _sync_topbar_toggles(self) -> None:
+        """Единое состояние всех кнопок-переключателей шапки."""
+        dlg = self._bookmarks_dialog
+        bookmarks_open = False
+        if dlg is not None:
+            try:
+                bookmarks_open = bool(dlg.isVisible())
+            except RuntimeError:
+                self._bookmarks_dialog = None
+        self.topbar.sync_panel_toggles(
+            sidebar=bool(self.settings.sidebar_open),
+            bookmarks=bookmarks_open,
+            search=self.find_panel.isVisible(),
+            settings=self.settings_panel.isVisible(),
+        )
 
     # ───────────────────────────── настройки ─────────────────────────────
     def toggle_settings(self) -> None:
@@ -690,10 +848,12 @@ class MainWindow(QMainWindow):
         self.settings_panel.place(self.topbar.height())
         self.settings_panel.show()
         self.settings_panel.raise_()
+        self._sync_topbar_toggles()
 
     def close_settings(self) -> None:
         if self.settings_panel.isVisible():
             self.settings_panel.hide()
+        self._sync_topbar_toggles()
 
     def _on_setting_changed(self, key: str, value) -> None:
         st = self.settings
@@ -717,6 +877,9 @@ class MainWindow(QMainWindow):
         elif key == "ui_scale":
             self._apply_theme()
             self.settings_panel.load_from_settings()
+        elif key == "sync_scroll":
+            self.reader_area.configure_sync_scroll()
+            QTimer.singleShot(0, self._refresh_centering)
         else:
             self._render_all(keep_scroll=True)
         self.schedule_save()
@@ -763,6 +926,8 @@ class MainWindow(QMainWindow):
         self._highlight_query = ""
         self._apply_icon()
         self.sidebar.setVisible(self.settings.sidebar_open)
+        self.topbar.set_sidebar_open(self.settings.sidebar_open)
+        self._sync_topbar_toggles()
         self._apply_theme(initial=True)
         self._sync_parallel_state()
         self._retranslate_all(keep_scroll=False)
@@ -790,15 +955,24 @@ class MainWindow(QMainWindow):
     def open_find(self) -> None:
         if self.find_panel.isVisible():
             self.find_panel.focus_input()
+            self._sync_topbar_toggles()
             return
         self.close_settings()
         self.find_panel.set_context(self.settings.translation, self.settings.lang)
         self.find_panel.open()
         self.find_panel.place()
+        self._sync_topbar_toggles()
+
+    def toggle_find(self) -> None:
+        if self.find_panel.isVisible():
+            self.close_find()
+        else:
+            self.open_find()
 
     def close_find(self) -> None:
         if self.find_panel.isVisible():
             self.find_panel.hide()
+        self._sync_topbar_toggles()
 
     def _on_find_jump(self, book_idx: int, chapter_no: int, verse, tid: str, query: str) -> None:
         self.close_find()
@@ -832,8 +1006,9 @@ class MainWindow(QMainWindow):
         if self._bookmarks_dialog is not None:
             try:
                 if self._bookmarks_dialog.isVisible():
-                    self._bookmarks_dialog.raise_()
-                    self._bookmarks_dialog.activateWindow()
+                    # повторное нажатие на кнопку закрывает окно закладок
+                    self._bookmarks_dialog.close()
+                    self._sync_topbar_toggles()
                     return
             except RuntimeError:
                 self._bookmarks_dialog = None
@@ -843,11 +1018,21 @@ class MainWindow(QMainWindow):
         dlg.deleteRequested.connect(self._on_bookmark_delete)
         dlg.clearRequested.connect(self._on_bookmarks_clear)
         dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        dlg.destroyed.connect(lambda *_: setattr(self, "_bookmarks_dialog", None))
+        dlg.finished.connect(self._on_bookmarks_closed)
+        dlg.destroyed.connect(lambda *_, d=dlg: self._on_bookmarks_destroyed(d))
         self._bookmarks_dialog = dlg
         dlg.show()
         dlg.raise_()
         dlg.activateWindow()
+        self._sync_topbar_toggles()
+
+    def _on_bookmarks_closed(self, *_args) -> None:
+        self._sync_topbar_toggles()
+
+    def _on_bookmarks_destroyed(self, dlg=None) -> None:
+        if dlg is None or self._bookmarks_dialog is dlg:
+            self._bookmarks_dialog = None
+        self._sync_topbar_toggles()
 
     def _reload_bookmarks_dialog(self) -> None:
         if self._bookmarks_dialog is not None:
@@ -1039,8 +1224,8 @@ class MainWindow(QMainWindow):
             ref = search.format_verse_refs(
                 pane.book_idx, pane.chapter_no, nums, self.library.tlang(pane.translation_id)
             )
-            tname = i18n.translation_name(self.settings.lang, pane.translation_id)
-            text = f"{' '.join(texts)}\n— {ref} · {tname}"
+            # В ссылке — только книга, глава и стихи, без названия перевода
+            text = f"{' '.join(texts)}\n— {ref}"
             msg = s.verse_ref_copied if len(nums) == 1 else s.verses_ref_copied
         else:
             text = " ".join(texts)
@@ -1113,19 +1298,68 @@ class MainWindow(QMainWindow):
         super().resizeEvent(event)
         self._position_overlays()
         self._layout_resize_handles()
+        QTimer.singleShot(0, self._refresh_centering)
 
     def showEvent(self, event):  # noqa: N802
         super().showEvent(event)
+        if not self._window_state_restored:
+            self._window_state_restored = True
+            if self.settings.window_fullscreen:
+                self._fullscreen = True
+                self.showFullScreen()
+            elif self.settings.window_maximized:
+                self.showMaximized()
         self._position_overlays()
         self._layout_resize_handles()
+        QTimer.singleShot(0, self._refresh_centering)
+
+    def _content_center_global_x(self) -> int:
+        """X-центр текста в одном режиме или линия разделителя в параллельном."""
+        if self.settings.parallel and not self.reader_area.pane_second.isHidden():
+            handle = self.reader_area.splitter.handle(1)
+            if handle is not None and handle.width() > 0:
+                return handle.mapToGlobal(QPoint(handle.width() // 2, 0)).x()
+            return self.reader_area.pane_second.mapToGlobal(QPoint(0, 0)).x()
+        vp = self.reader_area.pane_main.view.viewport()
+        return vp.mapToGlobal(QPoint(vp.width() // 2, 0)).x()
+
+    def _topbar_anchor_x(self) -> float:
+        gx = self._content_center_global_x()
+        return float(self.topbar.mapFromGlobal(QPoint(gx, 0)).x())
+
+    def _footer_anchor_x(self) -> float:
+        gx = self._content_center_global_x()
+        return float(self.reader_area.footer.mapFromGlobal(QPoint(gx, 0)).x())
+
+    def _align_sidebar_search(self) -> None:
+        """Правый край поля «Найти книгу» — по левому краю скроллбара сайдбара."""
+        if not self.settings.sidebar_open or not self.isVisible():
+            return
+        bar = self.sidebar.scroll.verticalScrollBar()
+        if not bar.isVisible():
+            return
+        gx = bar.mapToGlobal(QPoint(0, 0)).x()
+        edge = self.topbar.mapFromGlobal(QPoint(gx, 0)).x()
+        if edge > 150:
+            self.topbar.set_sidebar_search_width(edge)
+
+    def _refresh_centering(self) -> None:
+        self._align_sidebar_search()
+        if hasattr(self, "topbar"):
+            self.topbar.refresh_center()
+        if hasattr(self, "reader_area"):
+            self.reader_area.footer.refresh_center()
 
     def _position_overlays(self) -> None:
         self.settings_panel.place(self.topbar.height())
         if self.find_panel.isVisible():
             self.find_panel.place()
+        self._refresh_centering()
 
     def closeEvent(self, event):  # noqa: N802
         self._tooltip.hide_tip()
+        self.settings.window_maximized = bool(self.isMaximized())
+        self.settings.window_fullscreen = bool(self._fullscreen or self.isFullScreen())
         self.save_now()
         for w in list(self._workers):
             try:

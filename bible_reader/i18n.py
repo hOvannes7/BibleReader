@@ -1,4 +1,4 @@
-"""Локализация интерфейса: русский, армянский, греческий, английский, китайский, арабский.
+﻿"""Локализация интерфейса: русский, армянский, греческий, английский, китайский, арабский.
 
 Текст Писания сюда не входит — он задаётся выбранным переводом отдельно.
 Все подписи, кнопки, подсказки, названия разделов, групп книг, переводов
@@ -213,6 +213,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "paragraph": "Абзацем",
         "show_numbers": "Показывать номера стихов",
         "show_zach": "Показывать зачала",
+        "sync_scroll": "Синхронная прокрутка двух переводов",
         "interface": "Интерфейс",
         "scale": "Масштаб",
         "language": "Язык интерфейса",
@@ -260,7 +261,6 @@ STRINGS: dict[str, dict[str, str]] = {
         # параллельное чтение и прогресс
         "compare": "Параллельно",
         "compare_tooltip": "Показать два перевода рядом",
-        "panel_translation_second": "Второй перевод",
         "progress_line": "Прочитано {n} из {m} глав",
         "chapter_counter": "Глава {n} из {m}",
         "selection_hints": "Выбрано стихов: {n}   ·   Ctrl+клик — добавить   ·   Shift+клик — диапазон   ·   правый клик — «Сделать открытку»",
@@ -353,6 +353,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "paragraph": "Paragraph",
         "show_numbers": "Show verse numbers",
         "show_zach": "Show zachalo marks",
+        "sync_scroll": "Synchronized scrolling of two translations",
         "interface": "Interface",
         "scale": "Scale",
         "language": "Interface language",
@@ -397,7 +398,6 @@ STRINGS: dict[str, dict[str, str]] = {
         "selected_verse": "Selected verse: {ref}",
         "compare": "Parallel",
         "compare_tooltip": "Show two translations side by side",
-        "panel_translation_second": "Second translation",
         "progress_line": "Read {n} of {m} chapters",
         "chapter_counter": "Chapter {n} of {m}",
         "selection_hints": "Selected verses: {n}   ·   Ctrl+click — add   ·   Shift+click — range   ·   right click — “Make a postcard”",
@@ -490,6 +490,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "paragraph": "Παράγραφος",
         "show_numbers": "Εμφάνιση αριθμών στίχων",
         "show_zach": "Εμφάνιση σημείων ζαχάλο",
+        "sync_scroll": "Συγχρονισμένη κύλιση δύο μεταφράσεων",
         "interface": "Διεπαφή",
         "scale": "Κλίμακα",
         "language": "Γλώσσα διεπαφής",
@@ -534,7 +535,6 @@ STRINGS: dict[str, dict[str, str]] = {
         "selected_verse": "Επιλεγμένος στίχος: {ref}",
         "compare": "Παράλληλα",
         "compare_tooltip": "Εμφάνιση δύο μεταφράσεων δίπλα-δίπλα",
-        "panel_translation_second": "Δεύτερη μετάφραση",
         "progress_line": "Διαβάστηκαν {n} από {m} κεφάλαια",
         "chapter_counter": "Κεφάλαιο {n} από {m}",
         "selection_hints": "Επιλεγμένοι στίχοι: {n}   ·   Ctrl+κλικ — προσθήκη   ·   Shift+κλικ — εύρος   ·   δεξί κλικ — «Δημιουργία κάρτας»",
@@ -627,6 +627,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "paragraph": "Պարբերություն",
         "show_numbers": "Ցուցադրել տողերի համարները",
         "show_zach": "Ցուցադրել զաչալո նշանները",
+        "sync_scroll": "Երկու թարգմանությունների համաժամանակյա ոլորում",
         "interface": "Ինտերֆեյս",
         "scale": "Մասշտաբ",
         "language": "Ինտերֆեյսի լեզու",
@@ -671,7 +672,6 @@ STRINGS: dict[str, dict[str, str]] = {
         "selected_verse": "Ընտրված տող՝ {ref}",
         "compare": "Զուգահեռ",
         "compare_tooltip": "Ցուցադրել երկու թարգմանություն կողք կողքի",
-        "panel_translation_second": "Երկրորդ թարգմանություն",
         "progress_line": "Կարդացված է {n}՝ {m} գլխից",
         "chapter_counter": "Գլուխ {n}՝ {m}-ից",
         "selection_hints": "Ընտրված տողեր՝ {n}   ·   Ctrl+սեղմում — ավելացնել   ·   Shift+սեղմում — միջակայք   ·   աջ սեղմում — «Ստեղծել բացիկ»",
@@ -764,6 +764,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "paragraph": "段落",
         "show_numbers": "显示节号",
         "show_zach": "显示分段标记",
+        "sync_scroll": "同步滚动两个译本",
         "interface": "界面",
         "scale": "缩放",
         "language": "界面语言",
@@ -808,7 +809,6 @@ STRINGS: dict[str, dict[str, str]] = {
         "selected_verse": "已选经文：{ref}",
         "compare": "对照",
         "compare_tooltip": "并排显示两个译本",
-        "panel_translation_second": "第二译本",
         "progress_line": "已读 {n} / {m} 章",
         "chapter_counter": "第 {n} 章，共 {m} 章",
         "selection_hints": "已选经文：{n}   ·   Ctrl+单击——添加   ·   Shift+单击——范围   ·   右键——“制作卡片”",
@@ -901,6 +901,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "paragraph": "فقرة",
         "show_numbers": "إظهار أرقام الآيات",
         "show_zach": "إظهار علامات زاكالو",
+        "sync_scroll": "تمرير متزامن للترجمتين",
         "interface": "الواجهة",
         "scale": "المقياس",
         "language": "لغة الواجهة",
@@ -945,7 +946,6 @@ STRINGS: dict[str, dict[str, str]] = {
         "selected_verse": "الآية المختارة: {ref}",
         "compare": "متوازٍ",
         "compare_tooltip": "عرض ترجمتين جنبًا إلى جنب",
-        "panel_translation_second": "الترجمة الثانية",
         "progress_line": "قُرئ {n} من {m} إصحاحًا",
         "chapter_counter": "الإصحاح {n} من {m}",
         "selection_hints": "الآيات المختارة: {n}   ·   Ctrl+نقر — إضافة   ·   Shift+نقر — نطاق   ·   نقر بالزر الأيمن — «إنشاء بطاقة»",
@@ -1002,3 +1002,4 @@ _NS: dict[str, SimpleNamespace] = {k: SimpleNamespace(**v) for k, v in STRINGS.i
 def s(lang: str) -> Any:
     """Строки интерфейса для языка (с откатом на русский)."""
     return _NS.get(lang) or _NS[DEFAULT_LANG]
+

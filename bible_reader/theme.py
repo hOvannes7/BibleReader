@@ -351,6 +351,9 @@ QPushButton#FindRow { text-align: left; background: $accent_soft; border: 1px so
 QPushButton#FindRow:hover { background: $accent; color: $accent_text; }
 QPushButton#SearchPill { background: $card; border: 1px solid $border; border-radius: $r10; padding: 0px $pad10; min-height: $pillh; text-align: left; }
 QPushButton#SearchPill:hover { border-color: $accent; background: $card_hover; }
+QPushButton#SearchPill:pressed { background: $accent_soft; border-color: $accent; }
+QPushButton#SearchPill:checked { background: $accent_soft; border-color: $accent; }
+QPushButton#SearchPill:checked:hover { background: $accent_soft; border-color: $accent; }
 QPushButton#BookmarkRow { background: $card; border: 1px solid $border; border-radius: $r12; padding: $pad10; text-align: left; }
 QPushButton#BookmarkRow:hover { border-color: $accent; background: $card_hover; }
 QPushButton#DesignTile { background: transparent; border: none; padding: 0px; }
@@ -358,6 +361,7 @@ QPushButton#DesignTile { background: transparent; border: none; padding: 0px; }
 QLineEdit { background: $card; border: 1px solid $border; border-radius: $r9; padding: $pad7 $pad10; color: $text; selection-background-color: $accent_soft; selection-color: $text; }
 QLineEdit:focus { border-color: $accent; }
 QLineEdit#BigInput { padding: $pad9 $pad12; font-size: $h2; border-radius: $r10; }
+QLineEdit#BookSearchInput { padding: 0px $pad10; border-radius: $r10; min-height: $pillh; }
 QComboBox { background: $card; border: 1px solid $border; border-radius: $r9; padding: $pad7 $pad28 $pad7 $pad10; color: $text; }
 QComboBox:hover { border-color: $accent; }
 QComboBox:focus { border-color: $accent; }
@@ -383,6 +387,11 @@ QScrollBar::handle:vertical { background: $scroll; border-radius: 3px; min-heigh
 QScrollBar::handle:vertical:hover { background: $accent; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+QScrollBar[scrollHidden="true"]:vertical { background: transparent; }
+QScrollBar[scrollHidden="true"]::handle:vertical,
+QScrollBar[scrollHidden="true"]::handle:vertical:hover { background: transparent; min-height: 0px; }
+QScrollBar[scrollHidden="true"]::add-line:vertical, QScrollBar[scrollHidden="true"]::sub-line:vertical { height: 0px; }
+QScrollBar[scrollHidden="true"]::add-page:vertical, QScrollBar[scrollHidden="true"]::sub-page:vertical { background: transparent; }
 QScrollBar:horizontal { height: 0px; }
 
 QListWidget { background: transparent; border: none; outline: 0; }

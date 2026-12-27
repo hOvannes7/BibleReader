@@ -12,7 +12,7 @@ import sys
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 from . import canon
 from . import i18n
@@ -51,10 +51,15 @@ class Translation:
     id: str
     name: str
     language: str
-    chapters_downloaded: int
+    count_chapters: Callable[[], int]
     chapters_expected: int
     source: str = ""
     direction: str = "ltr"
+
+    @property
+    def chapters_downloaded(self) -> int:
+        """Считается при первом обращении, чтобы не обходить все переводы на старте."""
+        return self.count_chapters()
 
 
 class ChapterError(Exception):
@@ -181,15 +186,12 @@ class Library:
             language = manifest.get("language") or _BUILTIN_NAMES_LANG.get(tid, tid)
             source = manifest.get("source") or ""
             direction = manifest.get("direction") or "ltr"
-            downloaded = 0
-            for b in canon.BOOKS:
-                downloaded += len(self.available(tid, b.id))
             out.append(
                 Translation(
                     id=tid,
                     name=name,
                     language=language,
-                    chapters_downloaded=downloaded,
+                    count_chapters=lambda tid=tid: self.total_chapters(tid),
                     chapters_expected=canon.TOTAL_CANON_CHAPTERS,
                     source=source,
                     direction=direction,
@@ -233,9 +235,15 @@ class Library:
         d = self.translations_dir / tid / "books" / book_id
         out: list[int] = []
         try:
-            for p in d.iterdir():
-                if p.is_file() and p.suffix == ".json" and p.stem.isdigit():
-                    out.append(int(p.stem))
+            # os.scandir заметно быстрее Path.iterdir + is_file/suffix/stem:
+            # при старте сканируется ~460 каталогов книг по всем переводам.
+            with os.scandir(d) as entries:
+                for entry in entries:
+                    name = entry.name
+                    if name.endswith(".json"):
+                        stem = name[:-5]
+                        if stem.isdigit() and entry.is_file():
+                            out.append(int(stem))
             out.sort()
         except OSError:
             out = []

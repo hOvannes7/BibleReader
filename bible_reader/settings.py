@@ -10,7 +10,7 @@ from typing import Any
 
 from . import i18n
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 APP_DIR_NAME = "BibleReader"
 
 
@@ -49,6 +49,7 @@ class Settings:
     paragraph: bool = False
     show_verse_numbers: bool = True
     show_zach: bool = True
+    sync_scroll: bool = False
     icon: str = "book-1"
     translation: str = "ru"
     book: int = 0
@@ -57,6 +58,8 @@ class Settings:
     lang: str = "ru"
     parallel: bool = False
     parallel_translation: str = "en"
+    window_maximized: bool = False
+    window_fullscreen: bool = False
     bookmarks: list[dict[str, Any]] = field(default_factory=list)
     # Прочитанные главы: {translation_id: {book_id: [chapter, ...]}}
     read_chapters: dict[str, dict[str, list[int]]] = field(default_factory=dict)

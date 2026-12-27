@@ -8,6 +8,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QButtonGroup,
+    QComboBox,
     QDialog,
     QFrame,
     QGraphicsDropShadowEffect,
@@ -121,6 +122,24 @@ class SegmentedControl(QWidget):
         return self._index
 
 
+class RoundedComboBox(QComboBox):
+    """QComboBox с по-настоящему скруглённым всплывающим списком.
+
+    Системное окно popup'а по умолчанию непрозрачное и прямоугольное,
+    поэтому скругление из QSS (`QComboBox QAbstractItemView`) срезается
+    углами окна. Делаем окно списка прозрачным и без рамки.
+    """
+
+    def showPopup(self):  # noqa: N802
+        view = self.view()
+        if view is not None:
+            win = view.window()
+            if win is not None and win is not self:
+                win.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+                win.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
+        super().showPopup()
+
+
 class SearchPill(QPushButton):
     """Кнопка, выглядящая как поле поиска: иконка + текст."""
 
@@ -138,13 +157,23 @@ class SearchPill(QPushButton):
         self._text.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         lay.addWidget(self._icon_label)
         lay.addWidget(self._text)
-        lay.addStretch(1)
+
+    def set_icon_only(self) -> None:
+        """Сворачивает «пилюлю» до квадратной кнопки-лупы."""
+        self._text.hide()
+        lay = self.layout()
+        if lay is not None:
+            lay.setContentsMargins(0, 0, 0, 0)
+            lay.setSpacing(0)
+            lay.setAlignment(self._icon_label, Qt.AlignmentFlag.AlignCenter)
+        self.setFixedSize(38, 36)
 
     def set_palette_colors(self, text_dim: str, text: str) -> None:
         self._icon_label.setPixmap(icons.render_pixmap("search", text_dim, 16, 2.0))
 
     def set_text(self, text: str) -> None:
         self._text.setText(text)
+
 
 class ThemedDialog(QDialog):
     """Диалог без системной рамки: скруглённая карточка с тенью, своя шапка

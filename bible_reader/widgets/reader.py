@@ -18,7 +18,6 @@ from PySide6.QtGui import (
     QTextFormat,
 )
 from PySide6.QtWidgets import (
-    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -33,7 +32,7 @@ from .. import canon, data, i18n, icons, render, theme
 from ..data import Chapter, ChapterError, Verse
 from ..settings import Settings
 from ..theme import Palette
-from .common import set_button_icon
+from .common import RoundedComboBox, set_button_icon
 
 
 def text_families(serif: bool) -> list[str]:
@@ -68,6 +67,7 @@ class ChapterView(QTextBrowser):
         self.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.verticalScrollBar().rangeChanged.connect(self._on_scroll_range_changed)
         self.setMouseTracking(True)
         self.viewport().setMouseTracking(True)
         self.document().setDocumentMargin(0)
@@ -82,6 +82,8 @@ class ChapterView(QTextBrowser):
         self._text_px: int = 21
         self._text_color: str = "#e3e7f0"
         self._rendered_html: str = ""
+        self._font_key: Optional[tuple[bool, int]] = None
+        self._look_key: Optional[tuple] = None
         self._verse_format_ready = False
         self._press_pos: Optional[QPoint] = None
         self._suppress_click = False
@@ -95,11 +97,21 @@ class ChapterView(QTextBrowser):
         self._palette = pal
         self._strings = i18n.s(settings.lang)
         self._bookmarks = set()
-        scale = settings.ui_scale
         self._serif = settings.font_serif
-        self._text_px = max(12, round(settings.font_size * scale))
-        self._column_px = max(360, round(settings.column_width * min(scale, 1.35)))
+        # Типографика Писания не зависит от масштаба интерфейса:
+        # размер шрифта и ширина колонки — отдельные настройки.
+        self._text_px = max(12, round(settings.font_size))
+        self._column_px = max(360, round(settings.column_width))
         self._text_color = pal.text
+        # На старте apply_look вызывается несколько раз подряд (тема, язык,
+        # отрисовка главы) — не переставляем палитру и шрифт без изменений.
+        look_key = (
+            pal.id, pal.page, pal.text, pal.accent, pal.accent_soft,
+            self._serif, self._text_px, self._column_px,
+        )
+        if look_key == self._look_key:
+            return
+        self._look_key = look_key
         # палитра виджета: выделение текста — мягкое, как в теме
         qp = QPalette()
         qp.setColor(QPalette.ColorRole.Base, QColor(pal.page))
@@ -110,6 +122,10 @@ class ChapterView(QTextBrowser):
         qp.setColor(QPalette.ColorRole.Link, QColor(pal.accent))
         self.setPalette(qp)
         self.viewport().setPalette(qp)
+        # Смена темы пересоздаёт QSS и может сбросить шрифт документа к
+        # системному — заново применяем выбранный шрифт главы.
+        self._font_key = None
+        self._apply_document_font()
         self.document().setDocumentMargin(HPAD)
         self._apply_column()
 
@@ -120,16 +136,51 @@ class ChapterView(QTextBrowser):
         return f
 
     def _apply_document_font(self) -> None:
+        key = (self._serif, self._text_px)
+        if key == self._font_key:
+            return
         self.document().setDefaultFont(self._doc_font())
+        self._font_key = key
+
+    def refresh_document_font(self) -> None:
+        """Принудительно возвращает шрифт документа после смены QSS/темы."""
+        self._font_key = None
+        self._apply_document_font()
+
+    def _on_scroll_range_changed(self, _minimum: int, _maximum: int) -> None:
+        self._apply_column()
+
+    def set_scrollbar_hidden(self, hidden: bool) -> None:
+        """Скрывает полосу прокрутки, сохраняя её место (ширина текста не меняется)."""
+        bar = self.verticalScrollBar()
+        hidden = bool(hidden)
+        if bool(bar.property("scrollHidden")) == hidden:
+            return
+        bar.setProperty("scrollHidden", hidden)
+        bar.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, hidden)
+        bar.setFocusPolicy(Qt.FocusPolicy.NoFocus if hidden else Qt.FocusPolicy.StrongFocus)
+        theme.repolish(bar)
+        self._apply_column()
 
     def _apply_column(self) -> None:
         w = self.width()
         if w <= 0:
             return
-        sbw = 10
+        bar = self.verticalScrollBar()
+        sbw = bar.sizeHint().width() or 10
         outer = self._column_px + 2 * HPAD
         margin = max(24, (w - sbw - outer) // 2)
-        self.setViewportMargins(margin, 0, margin, 0)
+        policy = self.verticalScrollBarPolicy()
+        if policy == Qt.ScrollBarPolicy.ScrollBarAlwaysOn:
+            bar_visible = True
+        elif policy == Qt.ScrollBarPolicy.ScrollBarAlwaysOff:
+            bar_visible = False
+        else:
+            bar_visible = bar.maximum() > bar.minimum()
+        # Резервируем ширину полосы прокрутки даже когда её нет: иначе при
+        # появлении/скрытии скроллбара текст прыгает по ширине и по центру.
+        right_margin = margin if bar_visible else margin + sbw
+        self.setViewportMargins(margin, 0, right_margin, 0)
         vw = self.viewport().width()
         if vw > 0:
             # QTextEdit не пересчитывает ширину документа после смены отступов
@@ -269,7 +320,6 @@ class ChapterView(QTextBrowser):
             self._apply_document_font()
             self.setHtml(html)
             self.document().setDocumentMargin(HPAD)
-            self._apply_document_font()
             self._apply_column()
             self._style_verse_anchors()
         finally:
@@ -313,6 +363,10 @@ class ChapterView(QTextBrowser):
                 it += 1
             block = block.next()
         self._verse_spans = spans
+        # Один общий блок правок: без него QTextDocument переверстывает главу
+        # после каждого стиха (в Пс. 118 — 176 раз подряд).
+        edit = QTextCursor(doc)
+        edit.beginEditBlock()
         for pos, length, href, bg in items:
             cur = QTextCursor(doc)
             cur.setPosition(pos)
@@ -325,6 +379,7 @@ class ChapterView(QTextBrowser):
             if bg is not None:
                 nf.setBackground(bg)
             cur.mergeCharFormat(nf)
+        edit.endEditBlock()
 
     def update_strings(self, lang: str) -> None:
         self._strings = i18n.s(lang)
@@ -557,21 +612,19 @@ class ReaderPane(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # Шапка панели нужна только во втором (параллельном) переводе
+        # Шапка панели видна в параллельном режиме у обеих колонок
         self.header = QWidget(self)
         self.header.setObjectName("PaneHeader")
         self.header.setFixedHeight(44)
         hl = QHBoxLayout(self.header)
         hl.setContentsMargins(16, 4, 16, 4)
         hl.setSpacing(8)
-        self.header_label = QLabel(self.header)
-        self.header_label.setObjectName("Muted")
-        hl.addWidget(self.header_label)
-        hl.addStretch(1)
-        self.translation_combo = QComboBox(self.header)
+        self.translation_combo = RoundedComboBox(self.header)
         self.translation_combo.setMinimumWidth(230)
+        self.translation_combo.setMaximumWidth(360)
         self.translation_combo.setCursor(Qt.CursorShape.PointingHandCursor)
         hl.addWidget(self.translation_combo)
+        hl.addStretch(1)
         self.header.setVisible(False)
         layout.addWidget(self.header)
 
@@ -601,13 +654,13 @@ class ReaderPane(QWidget):
     def set_environment(self, pal: Palette, lang: str) -> None:
         self._palette = pal
         self._lang = lang
-        s = i18n.s(lang)
-        self.header_label.setText(s.panel_translation_second)
         self.view.apply_look(pal, self.settings)
+        # QSS-переполировка (смена темы/сброс настроек) может сбросить шрифт
+        # QTextDocument — восстанавливаем его даже при том же наборе настроек.
+        self.view.refresh_document_font()
         self._fill_translation_combo()
 
     def _fill_translation_combo(self) -> None:
-        s = i18n.s(self._lang)
         combo = self.translation_combo
         combo.blockSignals(True)
         combo.clear()
@@ -617,7 +670,6 @@ class ReaderPane(QWidget):
         if idx >= 0:
             combo.setCurrentIndex(idx)
         combo.blockSignals(False)
-        combo.setToolTip(s.panel_translation_second)
 
     def _on_combo_changed(self, index: int) -> None:
         if index < 0:
@@ -694,7 +746,7 @@ class ReaderPane(QWidget):
         if not (0 <= self.book_idx < len(books)):
             self.view.set_html(
                 render.build_message_html(
-                    "", s.book_absent, pal, max(14, self.settings.font_size * self.settings.ui_scale)
+                    "", s.book_absent, pal, max(14, self.settings.font_size)
                 ),
                 keep_scroll=False,
             )
@@ -711,7 +763,7 @@ class ReaderPane(QWidget):
             n=self.chapter_no,
             m=self.library.chapter_total(self.translation_id, self.book_idx),
         )
-        eff_size = self.settings.font_size * self.settings.ui_scale
+        eff_size = self.settings.font_size
         if not self.library.has_book(self.translation_id, book.id):
             self.chapter_data = None
             msg = " ".join(s.book_absent_long.split())

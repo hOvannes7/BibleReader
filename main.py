@@ -2,6 +2,30 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
+
+
+def _show_splash(app):
+    """Показывает готовую заставку по центру экрана с курсором."""
+    from PySide6.QtCore import QRect, Qt
+    from PySide6.QtGui import QCursor, QPixmap
+    from PySide6.QtWidgets import QSplashScreen
+
+    width, height = 480, 320
+    screen = app.screenAt(QCursor.pos()) or app.primaryScreen()
+    ratio = screen.devicePixelRatio()
+    pix = QPixmap(str(Path(__file__).resolve().parent / "assets" / "splash.png")).scaled(
+        round(width * ratio), round(height * ratio),
+        Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation,
+    )
+    pix.setDevicePixelRatio(ratio)
+
+    splash = QSplashScreen(screen, pix)
+    splash.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)  # скруглённые углы
+    splash.move(screen.geometry().center() - QRect(0, 0, width, height).center())
+    splash.show()
+    app.processEvents()
+    return splash
 
 
 def main() -> int:
@@ -13,6 +37,7 @@ def main() -> int:
         except Exception:
             pass
 
+    from PySide6.QtCore import QTimer
     from PySide6.QtGui import QFont, QFontDatabase
     from PySide6.QtWidgets import QApplication
 
@@ -20,6 +45,8 @@ def main() -> int:
     app.setApplicationName("Bible Reader")
     app.setOrganizationName("bible-reader")
     app.setStyle("Fusion")
+
+    splash = _show_splash(app)
 
     from bible_reader import icons
 
@@ -38,6 +65,8 @@ def main() -> int:
 
     win = MainWindow()
     win.show()
+
+    QTimer.singleShot(0, lambda: splash.finish(win))
     return app.exec()
 
 
