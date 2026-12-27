@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <b>Русский</b> · <a href="README.en.md">English</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.am.md">Հայերեն</a> · <a href="README.zh.md">中文</a> · <a href="README.ar.md">العربية</a>
+  <b>Русский</b> · <a href="docs/readme/README.en.md">English</a> · <a href="docs/readme/README.el.md">Ελληνικά</a> · <a href="docs/readme/README.am.md">Հայերեն</a> · <a href="docs/readme/README.zh.md">中文</a> · <a href="docs/readme/README.ar.md">العربية</a>
 </p>
 
 <p align="center">

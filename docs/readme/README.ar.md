@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="https://github.com/hOvannes7/BibleReader/releases"><img src="https://img.shields.io/github/v/release/hOvannes7/BibleReader?style=flat-square&cacheSeconds=3600" alt="الإصدار"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="الترخيص: MIT"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="الترخيص: MIT"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?style=flat-square" alt="المنصة"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
   <a href="https://doc.qt.io/qtforpython-6/"><img src="https://img.shields.io/badge/Qt-PySide6-41CD52?style=flat-square&logo=qt&logoColor=white" alt="PySide6"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">Русский</a> · <a href="README.en.md">English</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.am.md">Հայերեն</a> · <a href="README.zh.md">中文</a> · <b>العربية</b>
+  <a href="../../README.md">Русский</a> · <a href="README.en.md">English</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.am.md">Հայերեն</a> · <a href="README.zh.md">中文</a> · <b>العربية</b>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
   أخف ومخصصة للأجهزة الضعيفة.</em></sub>
 </h6>
 
-![Bible Reader — قارئ الكتاب المقدس المكتبي](docs/hero.jpg)
+![Bible Reader — قارئ الكتاب المقدس المكتبي](../hero.jpg)
 
 <a id="download"></a>
 ## التحميل
@@ -122,9 +122,9 @@ python main.py
 
 ## البطاقات
 
-![بطاقة من آية](docs/postcard-example.png)
+![بطاقة من آية](../postcard-example.png)
 
-![نافذة البطاقة: 12 تصميمًا و3 تنسيقات](docs/postcard-dialog.png)
+![نافذة البطاقة: 12 تصميمًا و3 تنسيقات](../postcard-dialog.png)
 
 اختر آية أو أكثر ثم اختر «إنشاء بطاقة…» من قائمة السياق.
 
@@ -148,21 +148,21 @@ python main.py
 | `zh` | الصينية (和合本) | 1345 | 9 من 11 |
 | `ar` | العربية (GNADC 25) | 1326 | 8 من 11 |
 
-![الواجهة والترجمة العربية](docs/screenshot-ar.png)
+![الواجهة والترجمة العربية](../screenshot-ar.png)
 
 تنسيق البيانات JSON مفتوح، وموصوف في
-[`docs/DATA_FORMAT.md`](docs/DATA_FORMAT.md). لإضافة ترجمة خاصة: أنشئ
+[`docs/DATA_FORMAT.md`](../DATA_FORMAT.md). لإضافة ترجمة خاصة: أنشئ
 `data/translations/<id>` مع `manifest.json` وضع الأصحاحات في
 `books/<BookId>/<chapter>.json`، ثم «الإعدادات → المكتبة → تحديث».
 يختلف ترقيم الأصحاحات في بعض المواضع (المزامير اليونانية، ملاخي، يوئيل العربية) —
-التفاصيل في [`docs/versification.md`](docs/versification.md).
+التفاصيل في [`docs/versification.md`](../versification.md).
 
 ### الأسفار القانونية الثانية
 
 نُزّلت أسفار العهد القديم القانونية الثانية الـ11 (عزرا الثاني، طوبيا، يهوديت،
 المكابيين الأول–الثالث، عزرا الثالث، حكمة سليمان، سيراخ، باروخ، رسالة إرميا) من
-bible.com عبر السكربت [`tools/biblecom_fetch.py`](tools/biblecom_fetch.py)، وللإنجليزية
-من WEBU عبر [`tools/webu_fetch.py`](tools/webu_fetch.py):
+bible.com عبر السكربت [`tools/biblecom_fetch.py`](../../tools/biblecom_fetch.py)، وللإنجليزية
+من WEBU عبر [`tools/webu_fetch.py`](../../tools/webu_fetch.py):
 
 - **ru** — جميع الكتب الـ11 من «الترجمة السينودسية» (Synodal Orthodox Version 1994،
   bible.com id `167`).
@@ -209,10 +209,10 @@ docs/                    تنسيق البيانات، versification.md، لقط
 
 <div align="center">
 
-الكود — MIT (<a href="LICENSE">LICENSE</a>).
-خطّا PT Serif وInter — OFL (<a href="assets/OFL.txt">assets/OFL.txt</a>،
-<a href="assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>).
-أيقونات Phosphor — MIT (مضمنة في <a href="assets/icons/">assets/icons/</a>).<br>
+الكود — MIT (<a href="../../LICENSE">LICENSE</a>).
+خطّا PT Serif وInter — OFL (<a href="../../assets/OFL.txt">assets/OFL.txt</a>،
+<a href="../../assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>).
+أيقونات Phosphor — MIT (مضمنة في <a href="../../assets/icons/">assets/icons/</a>).<br>
 نصوص الكتاب المقدس ملك لـ azbyka.ru وbible.com
 وأصحاب الحقوق المعنيين.
 

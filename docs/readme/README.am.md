@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="https://github.com/hOvannes7/BibleReader/releases"><img src="https://img.shields.io/github/v/release/hOvannes7/BibleReader?style=flat-square&cacheSeconds=3600" alt="Թողարկում"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="Արտոնագիր՝ MIT"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="Արտոնագիր՝ MIT"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?style=flat-square" alt="Հարթակ"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
   <a href="https://doc.qt.io/qtforpython-6/"><img src="https://img.shields.io/badge/Qt-PySide6-41CD52?style=flat-square&logo=qt&logoColor=white" alt="PySide6"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">Русский</a> · <a href="README.en.md">English</a> · <a href="README.el.md">Ελληνικά</a> · <b>Հայերեն</b> · <a href="README.zh.md">中文</a> · <a href="README.ar.md">العربية</a>
+  <a href="../../README.md">Русский</a> · <a href="README.en.md">English</a> · <a href="README.el.md">Ελληνικά</a> · <b>Հայերեն</b> · <a href="README.zh.md">中文</a> · <a href="README.ar.md">العربية</a>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
   ավելի թեթև է և նախատեսված է թույլ համակարգիչների համար։</em></sub>
 </h6>
 
-![Bible Reader — Աստվածաշնչի սեղանադիր ընթերցիչ](docs/hero.jpg)
+![Bible Reader — Աստվածաշնչի սեղանադիր ընթերցիչ](../hero.jpg)
 
 <a id="download"></a>
 ## Ներբեռնում
@@ -125,9 +125,9 @@ python main.py
 
 ## Բացիկներ
 
-![Բացիկ համարից](docs/postcard-example.png)
+![Բացիկ համարից](../postcard-example.png)
 
-![Բացիկի պատուհան՝ 12 դիզայն և 3 ձևաչափ](docs/postcard-dialog.png)
+![Բացիկի պատուհան՝ 12 դիզայն և 3 ձևաչափ](../postcard-dialog.png)
 
 Ընտրեք մեկ կամ մի քանի համար և համատեքստային մենյուում ընտրեք «Բացիկ
 պատրաստել…»։
@@ -153,22 +153,22 @@ python main.py
 | `zh` | Չինարեն (和合本) | 1345 | 11-ից 9 |
 | `ar` | Արաբերեն (GNADC 25) | 1326 | 11-ից 8 |
 
-![Արաբական ինտերֆեյս և թարգմանություն](docs/screenshot-ar.png)
+![Արաբական ինտերֆեյս և թարգմանություն](../screenshot-ar.png)
 
 Տվյալների ձևաչափը բաց JSON է՝ նկարագրված
-[`docs/DATA_FORMAT.md`](docs/DATA_FORMAT.md) ֆայլում։ Սեփական թարգմանության համար
+[`docs/DATA_FORMAT.md`](../DATA_FORMAT.md) ֆայլում։ Սեփական թարգմանության համար
 ստեղծեք `data/translations/<id>` պանակը `manifest.json`-ով և գլուխները դրեք
 `books/<BookId>/<chapter>.json`-ում, ապա՝ «Կարգավորումներ → Գրադարան → Թարմացնել»։
 Գլուխների համարակալումը որոշ տեղերում տարբերվում է (հունական Սաղմոսարան,
 Մաղաքիա, արաբական Հովել)՝ մանրամասները
-[`docs/versification.md`](docs/versification.md) ֆայլում։
+[`docs/versification.md`](../versification.md) ֆայլում։
 
 ### Երկրորդականոն գրքեր
 
 Հին Կտակարանի 11 երկրորդականոն գրքերը (Եզրաս Գ, Տոբիթ, Յուդիթ, Ա–Գ Մակկաբայից,
 Եզրաս Դ, Իմաստութիւն Սողոմոնի, Սիրաք, Բարուք, Թուղթ Երեմիայի) ներբեռնվել են
-bible.com-ից՝ [`tools/biblecom_fetch.py`](tools/biblecom_fetch.py) սկրիպտով, իսկ
-անգլերենի համար՝ WEBU-ից՝ [`tools/webu_fetch.py`](tools/webu_fetch.py)-ով։
+bible.com-ից՝ [`tools/biblecom_fetch.py`](../../tools/biblecom_fetch.py) սկրիպտով, իսկ
+անգլերենի համար՝ WEBU-ից՝ [`tools/webu_fetch.py`](../../tools/webu_fetch.py)-ով։
 
 - **ru** — բոլոր 11 գրքերը «Սինոդական թարգմանությունից» (Synodal Orthodox Version
   1994, bible.com id `167`):
@@ -216,10 +216,10 @@ docs/                    տվյալների ձևաչափ, versification.md, սք
 
 <div align="center">
 
-Կոդ՝ MIT (<a href="LICENSE">LICENSE</a>).
-PT Serif և Inter տառատեսակներ՝ OFL (<a href="assets/OFL.txt">assets/OFL.txt</a>,
-<a href="assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>).
-Phosphor պատկերակներ՝ MIT (ներկառուցված են <a href="assets/icons/">assets/icons/</a> պանակում)։<br>
+Կոդ՝ MIT (<a href="../../LICENSE">LICENSE</a>).
+PT Serif և Inter տառատեսակներ՝ OFL (<a href="../../assets/OFL.txt">assets/OFL.txt</a>,
+<a href="../../assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>).
+Phosphor պատկերակներ՝ MIT (ներկառուցված են <a href="../../assets/icons/">assets/icons/</a> պանակում)։<br>
 Սուրբ Գրքի տեքստերը պատկանում են azbyka.ru-ին, bible.com-ին
 և համապատասխան իրավատերերին։
 

@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="https://github.com/hOvannes7/BibleReader/releases"><img src="https://img.shields.io/github/v/release/hOvannes7/BibleReader?style=flat-square&cacheSeconds=3600" alt="版本"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="许可证：MIT"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="许可证：MIT"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?style=flat-square" alt="平台"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
   <a href="https://doc.qt.io/qtforpython-6/"><img src="https://img.shields.io/badge/Qt-PySide6-41CD52?style=flat-square&logo=qt&logoColor=white" alt="PySide6"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">Русский</a> · <a href="README.en.md">English</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.am.md">Հայերեն</a> · <b>中文</b> · <a href="README.ar.md">العربية</a>
+  <a href="../../README.md">Русский</a> · <a href="README.en.md">English</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.am.md">Հայերեն</a> · <b>中文</b> · <a href="README.ar.md">العربية</a>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
   更轻量，适合低配置电脑。</em></sub>
 </h6>
 
-![Bible Reader — 桌面圣经阅读器](docs/hero.jpg)
+![Bible Reader — 桌面圣经阅读器](../hero.jpg)
 
 <a id="download"></a>
 ## 下载
@@ -111,9 +111,9 @@ python main.py
 
 ## 经文卡片
 
-![经文卡片](docs/postcard-example.png)
+![经文卡片](../postcard-example.png)
 
-![卡片窗口：12 种设计与 3 种格式](docs/postcard-dialog.png)
+![卡片窗口：12 种设计与 3 种格式](../postcard-dialog.png)
 
 选中一节或多节经文，然后从右键菜单中选择“制作卡片…”。
 
@@ -136,20 +136,20 @@ python main.py
 | `zh` | 中文（和合本） | 1345 | 9 / 11 |
 | `ar` | 阿拉伯语 (GNADC 25) | 1326 | 8 / 11 |
 
-![阿拉伯语界面与译本](docs/screenshot-ar.png)
+![阿拉伯语界面与译本](../screenshot-ar.png)
 
-数据格式为开放 JSON，详见 [`docs/DATA_FORMAT.md`](docs/DATA_FORMAT.md)。添加自己的
+数据格式为开放 JSON，详见 [`docs/DATA_FORMAT.md`](../DATA_FORMAT.md)。添加自己的
 译本：创建带 `manifest.json` 的 `data/translations/<id>`，把章节放入
 `books/<BookId>/<chapter>.json`，然后在“设置 → 书库 → 刷新”中更新。部分地方的
 章节编号不同（希腊语诗篇、玛拉基书、阿拉伯语约珥书）——详见
-[`docs/versification.md`](docs/versification.md)。
+[`docs/versification.md`](../versification.md)。
 
 ### 次经
 
 旧约的 11 卷次经（以斯拉续篇上卷、多俾亚传、友弟德传、玛加伯上、玛加伯下、
 玛加伯三书、以斯拉续篇下卷、智慧篇、德训篇、巴路克、耶肋米亚书信）由
-[`tools/biblecom_fetch.py`](tools/biblecom_fetch.py) 从 bible.com 下载，英语部分由
-[`tools/webu_fetch.py`](tools/webu_fetch.py) 从 WEBU 下载：
+[`tools/biblecom_fetch.py`](../../tools/biblecom_fetch.py) 从 bible.com 下载，英语部分由
+[`tools/webu_fetch.py`](../../tools/webu_fetch.py) 从 WEBU 下载：
 
 - **ru**——全部 11 卷来自《Synodal》译本（Synodal Orthodox Version 1994，
    bible.com id `167`）。
@@ -194,10 +194,10 @@ docs/                    数据格式、versification.md、截图
 
 <div align="center">
 
-代码——MIT（<a href="LICENSE">LICENSE</a>）。
-PT Serif 与 Inter 字体——OFL（<a href="assets/OFL.txt">assets/OFL.txt</a>、
-<a href="assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>）。
-Phosphor 图标——MIT（内置于 <a href="assets/icons/">assets/icons/</a>）。<br>
+代码——MIT（<a href="../../LICENSE">LICENSE</a>）。
+PT Serif 与 Inter 字体——OFL（<a href="../../assets/OFL.txt">assets/OFL.txt</a>、
+<a href="../../assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>）。
+Phosphor 图标——MIT（内置于 <a href="../../assets/icons/">assets/icons/</a>）。<br>
 圣经文本版权归 azbyka.ru、bible.com
 及相关权利人所有。
 

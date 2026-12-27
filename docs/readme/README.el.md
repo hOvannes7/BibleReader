@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="https://github.com/hOvannes7/BibleReader/releases"><img src="https://img.shields.io/github/v/release/hOvannes7/BibleReader?style=flat-square&cacheSeconds=3600" alt="Έκδοση"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="Άδεια: MIT"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="Άδεια: MIT"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?style=flat-square" alt="Πλατφόρμα"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
   <a href="https://doc.qt.io/qtforpython-6/"><img src="https://img.shields.io/badge/Qt-PySide6-41CD52?style=flat-square&logo=qt&logoColor=white" alt="PySide6"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">Русский</a> · <a href="README.en.md">English</a> · <b>Ελληνικά</b> · <a href="README.am.md">Հայերեն</a> · <a href="README.zh.md">中文</a> · <a href="README.ar.md">العربية</a>
+  <a href="../../README.md">Русский</a> · <a href="README.en.md">English</a> · <b>Ελληνικά</b> · <a href="README.am.md">Հայերեն</a> · <a href="README.zh.md">中文</a> · <a href="README.ar.md">العربية</a>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
   είναι ελαφρύτερη και προορίζεται για αδύναμους υπολογιστές.</em></sub>
 </h6>
 
-![Bible Reader — επιτραπέζιος αναγνώστης της Βίβλου](docs/hero.jpg)
+![Bible Reader — επιτραπέζιος αναγνώστης της Βίβλου](../hero.jpg)
 
 <a id="download"></a>
 ## Λήψη
@@ -126,9 +126,9 @@ python main.py
 
 ## Κάρτες
 
-![Κάρτα από εδάφιο](docs/postcard-example.png)
+![Κάρτα από εδάφιο](../postcard-example.png)
 
-![Παράθυρο κάρτας: 12 σχέδια και 3 μορφές](docs/postcard-dialog.png)
+![Παράθυρο κάρτας: 12 σχέδια και 3 μορφές](../postcard-dialog.png)
 
 Επιλέξτε ένα ή περισσότερα εδάφια και επιλέξτε «Δημιουργία κάρτας…» από το μενού
 περιβάλλοντος.
@@ -155,22 +155,22 @@ python main.py
 | `zh` | Κινεζική (和合本) | 1345 | 9 από 11 |
 | `ar` | Αραβική (GNADC 25) | 1326 | 8 από 11 |
 
-![Αραβική διεπαφή και μετάφραση](docs/screenshot-ar.png)
+![Αραβική διεπαφή και μετάφραση](../screenshot-ar.png)
 
 Η μορφή δεδομένων είναι ανοιχτό JSON και περιγράφεται στο
-[`docs/DATA_FORMAT.md`](docs/DATA_FORMAT.md). Για δική σας μετάφραση: φτιάξτε
+[`docs/DATA_FORMAT.md`](../DATA_FORMAT.md). Για δική σας μετάφραση: φτιάξτε
 `data/translations/<id>` με `manifest.json` και βάλτε τα κεφάλαια σε
 `books/<BookId>/<chapter>.json`, έπειτα «Ρυθμίσεις → Βιβλιοθήκη → Ανανέωση».
 Η αρίθμηση κεφαλαίων διαφέρει σε ορισμένα σημεία (ελληνικός Ψαλτήρας, Μαλαχίας,
-αραβικός Ιωήλ) — λεπτομέρειες στο [`docs/versification.md`](docs/versification.md).
+αραβικός Ιωήλ) — λεπτομέρειες στο [`docs/versification.md`](../versification.md).
 
 ### Δευτεροκανονικά βιβλία
 
 Τα 11 δευτεροκανονικά βιβλία της Παλαιάς Διαθήκης (2 Έσδρας, Τωβίτ, Ιουδίθ,
 1–3 Μακκαβαίων, 3 Έσδρας, Σοφία Σολομώντος, Σειράχ, Βαρούχ, Επιστολή Ιερεμίου)
 κατέβηκαν από το bible.com με το
-[`tools/biblecom_fetch.py`](tools/biblecom_fetch.py), και για τα αγγλικά από το WEBU
-με το [`tools/webu_fetch.py`](tools/webu_fetch.py):
+[`tools/biblecom_fetch.py`](../../tools/biblecom_fetch.py), και για τα αγγλικά από το WEBU
+με το [`tools/webu_fetch.py`](../../tools/webu_fetch.py):
 
 - **ru** — και τα 11 βιβλία από τη «Συνοδική μετάφραση» (Synodal Orthodox Version
   1994, bible.com id `167`).
@@ -218,10 +218,10 @@ docs/                    μορφή δεδομένων, versification.md, στι
 
 <div align="center">
 
-Κώδικας — MIT (<a href="LICENSE">LICENSE</a>).
-Γραμματοσειρές PT Serif και Inter — OFL (<a href="assets/OFL.txt">assets/OFL.txt</a>,
-<a href="assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>).
-Εικονίδια Phosphor — MIT (ενσωματωμένα στο <a href="assets/icons/">assets/icons/</a>).<br>
+Κώδικας — MIT (<a href="../../LICENSE">LICENSE</a>).
+Γραμματοσειρές PT Serif και Inter — OFL (<a href="../../assets/OFL.txt">assets/OFL.txt</a>,
+<a href="../../assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>).
+Εικονίδια Phosphor — MIT (ενσωματωμένα στο <a href="../../assets/icons/">assets/icons/</a>).<br>
 Τα κείμενα της Γραφής ανήκουν στο azbyka.ru, στο bible.com
 και στους αντίστοιχους κατόχους δικαιωμάτων.
 

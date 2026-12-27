@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="https://github.com/hOvannes7/BibleReader/releases"><img src="https://img.shields.io/github/v/release/hOvannes7/BibleReader?style=flat-square&cacheSeconds=3600" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License: MIT"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License: MIT"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?style=flat-square" alt="Platform"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
   <a href="https://doc.qt.io/qtforpython-6/"><img src="https://img.shields.io/badge/Qt-PySide6-41CD52?style=flat-square&logo=qt&logoColor=white" alt="PySide6"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">Русский</a> · <b>English</b> · <a href="README.el.md">Ελληνικά</a> · <a href="README.am.md">Հայերեն</a> · <a href="README.zh.md">中文</a> · <a href="README.ar.md">العربية</a>
+  <a href="../../README.md">Русский</a> · <b>English</b> · <a href="README.el.md">Ελληνικά</a> · <a href="README.am.md">Հայերեն</a> · <a href="README.zh.md">中文</a> · <a href="README.ar.md">العربية</a>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
   is lighter and designed for low-end computers.</em></sub>
 </h6>
 
-![Bible Reader — desktop Bible reader](docs/hero.jpg)
+![Bible Reader — desktop Bible reader](../hero.jpg)
 
 <a id="download"></a>
 ## Download
@@ -122,9 +122,9 @@ the project → `data` next to the exe → `data` in the current folder.
 
 ## Postcards
 
-![Verse postcard](docs/postcard-example.png)
+![Verse postcard](../postcard-example.png)
 
-![Postcard window: 12 designs and 3 formats](docs/postcard-dialog.png)
+![Postcard window: 12 designs and 3 formats](../postcard-dialog.png)
 
 Select one or more verses and choose “Make postcard…” from the context menu.
 
@@ -149,21 +149,21 @@ Select one or more verses and choose “Make postcard…” from the context men
 | `zh` | Chinese (和合本) | 1345 | 9 of 11 |
 | `ar` | Arabic (GNADC 25) | 1326 | 8 of 11 |
 
-![Arabic interface and translation](docs/screenshot-ar.png)
+![Arabic interface and translation](../screenshot-ar.png)
 
 The data format is open JSON, described in
-[`docs/DATA_FORMAT.md`](docs/DATA_FORMAT.md). To add your own translation, create
+[`docs/DATA_FORMAT.md`](../DATA_FORMAT.md). To add your own translation, create
 `data/translations/<id>` with a `manifest.json`, put the chapters in
 `books/<BookId>/<chapter>.json`, then choose “Settings → Library → Refresh”.
 Chapter numbering differs in several places (Greek Psalter, Malachi, Arabic
-Joel) — see [`docs/versification.md`](docs/versification.md) for details.
+Joel) — see [`docs/versification.md`](../versification.md) for details.
 
 ### Deuterocanonical books
 
 The 11 deuterocanonical books of the Old Testament (2 Esdras, Tobit, Judith,
 1–3 Maccabees, 3 Esdras, Wisdom of Solomon, Sirach, Baruch, Letter of Jeremiah)
-were downloaded from bible.com using [`tools/biblecom_fetch.py`](tools/biblecom_fetch.py),
-and for English from WEBU using [`tools/webu_fetch.py`](tools/webu_fetch.py):
+were downloaded from bible.com using [`tools/biblecom_fetch.py`](../../tools/biblecom_fetch.py),
+and for English from WEBU using [`tools/webu_fetch.py`](../../tools/webu_fetch.py):
 
 - **ru** — all 11 books from the Synodal Translation (Synodal Orthodox Version
   1994, bible.com id `167`).
@@ -212,10 +212,10 @@ docs/                    data format, versification.md, screenshots
 
 <div align="center">
 
-Code — MIT (<a href="LICENSE">LICENSE</a>).
-PT Serif and Inter fonts — OFL (<a href="assets/OFL.txt">assets/OFL.txt</a>,
-<a href="assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>).
-Phosphor icons — MIT (bundled in <a href="assets/icons/">assets/icons/</a>).<br>
+Code — MIT (<a href="../../LICENSE">LICENSE</a>).
+PT Serif and Inter fonts — OFL (<a href="../../assets/OFL.txt">assets/OFL.txt</a>,
+<a href="../../assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>).
+Phosphor icons — MIT (bundled in <a href="../../assets/icons/">assets/icons/</a>).<br>
 Scripture texts belong to azbyka.ru, bible.com
 and their respective rights holders.
 
