@@ -32,7 +32,7 @@ class DesignTile(QPushButton):
         super().__init__(parent)
         self.setObjectName("DesignTile")
         self.setCheckable(True)
-        self.setFixedSize(100, 100)
+        self.setFixedSize(108, 96)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.design_id = design_id
@@ -57,42 +57,33 @@ class DesignTile(QPushButton):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         r = self.rect()
-        if self.isChecked():
-            p.setPen(QPen(QColor(pal.accent), 2))
-            p.setBrush(QColor(pal.accent_soft))
-            p.drawRoundedRect(QRectF(1.5, 1.5, r.width() - 3, r.height() - 3), 12, 12)
-        elif self.underMouse():
-            p.setPen(QPen(QColor(pal.border), 1.5))
-            p.setBrush(QColor(pal.card))
-            p.drawRoundedRect(QRectF(1.5, 1.5, r.width() - 3, r.height() - 3), 12, 12)
-        box = QRectF(8, 7, r.width() - 16, 61)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(pal.card_hover))
-        p.drawRoundedRect(box, 8, 8)
+        box = QRectF(6, 6, r.width() - 12, 62)
+        target = box
         if self._thumb is not None and not self._thumb.isNull():
             ratio = min(box.width() / self._thumb.width(), box.height() / self._thumb.height())
             tw = self._thumb.width() * ratio
             th = self._thumb.height() * ratio
-            tx = box.x() + (box.width() - tw) / 2.0
-            ty = box.y() + (box.height() - th) / 2.0
-            target = QRectF(tx, ty, tw, th)
+            target = QRectF(box.x() + (box.width() - tw) / 2.0, box.y() + (box.height() - th) / 2.0, tw, th)
             path = QPainterPath()
-            path.addRoundedRect(target, 5, 5)
+            path.addRoundedRect(target, 6, 6)
             p.save()
             p.setClipPath(path)
             p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
             p.drawImage(target, self._thumb)
             p.restore()
-            p.setPen(QPen(QColor(255, 255, 255, 30), 1))
-            p.setBrush(Qt.BrushStyle.NoBrush)
-            p.drawRoundedRect(target, 5, 5)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.setPen(QPen(QColor(pal.border), 1))
+        p.drawRoundedRect(target, 6, 6)
+        if self.isChecked() or self.underMouse():
+            p.setPen(QPen(QColor(pal.accent if self.isChecked() else pal.scroll), 2))
+            p.drawRoundedRect(target.adjusted(-4, -4, 4, 4), 9, 9)
         f = QFont(self.font())
         f.setPixelSize(12)
         f.setBold(self.isChecked())
         p.setFont(f)
         p.setPen(QColor(pal.text if self.isChecked() else pal.text_dim))
         p.drawText(
-            QRectF(0, 71, r.width(), 25),
+            QRectF(0, 73, r.width(), 22),
             int(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter),
             self._name,
         )
@@ -121,27 +112,28 @@ class PostcardPreview(QWidget):
         if img is None or img.isNull():
             p.end()
             return
-        r = self.rect().adjusted(14, 10, -14, -10)
+        # «стол», на котором лежит открытка
+        p.setPen(QPen(QColor(self._palette.border), 1))
+        p.setBrush(QColor(self._palette.page))
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 14, 14)
+        r = self.rect().adjusted(24, 22, -24, -28)
         ratio = min(r.width() / img.width(), r.height() / img.height())
         tw = img.width() * ratio
         th = img.height() * ratio
         x = r.x() + (r.width() - tw) / 2.0
         y = r.y() + (r.height() - th) / 2.0
         target = QRectF(x, y, tw, th)
-        # мягкая тень
-        shadow = target.adjusted(-6, -2, 6, 12)
+        # мягкая тень: несколько прозрачных слоёв, целиком внутри подложки
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(0, 0, 0, 70 if self._palette.is_dark else 30))
-        p.drawRoundedRect(shadow, 16, 16)
+        p.setBrush(QColor(0, 0, 0, 9 if self._palette.is_dark else 4))
+        for i in range(1, 9):
+            p.drawRoundedRect(target.adjusted(-i, 4 - i, i, 4 + i), 12 + i, 12 + i)
         path = QPainterPath()
         path.addRoundedRect(target, 12, 12)
         p.save()
         p.setClipPath(path)
         p.drawImage(target, img)
         p.restore()
-        p.setPen(QPen(QColor(255, 255, 255, 36 if self._palette.is_dark else 110), 1))
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.drawRoundedRect(target, 12, 12)
         p.end()
 
 
@@ -174,8 +166,8 @@ class PostcardDialog(ThemedDialog):
         self.setWindowTitle(s.postcard_title)
         self.setWindowIcon(icons.app_icon(icon_id))
         self.setModal(True)
-        self.resize(1180 + 28, 830 + 28)
-        self.setMinimumSize(940 + 28, 640 + 28)
+        self.resize(1180 + 64, 830 + 64)
+        self.setMinimumSize(940 + 64, 640 + 64)
         self.root_layout.addWidget(self.make_header(s.postcard_title))
 
         self._feedback_timer = QTimer(self)
@@ -183,8 +175,8 @@ class PostcardDialog(ThemedDialog):
         self._feedback_timer.timeout.connect(lambda: self.feedback.setText(""))
 
         root = QHBoxLayout()
-        root.setContentsMargins(20, 6, 20, 18)
-        root.setSpacing(18)
+        root.setContentsMargins(20, 6, 20, 20)
+        root.setSpacing(20)
 
         self.preview = PostcardPreview(palette, self.surface)
         root.addWidget(self.preview, 1)
@@ -196,7 +188,7 @@ class PostcardDialog(ThemedDialog):
         side.setSpacing(10)
 
         self.ref_label = QLabel(reference, side_w)
-        self.ref_label.setObjectName("Muted")
+        self.ref_label.setObjectName("CardTitle")
         self.ref_label.setWordWrap(True)
         side.addWidget(self.ref_label)
 
@@ -214,7 +206,7 @@ class PostcardDialog(ThemedDialog):
         design_lbl.setObjectName("SectionLabel")
         side.addWidget(design_lbl)
         grid = QGridLayout()
-        grid.setSpacing(6)
+        grid.setSpacing(4)
         self._group = QButtonGroup(self)
         self._group.setExclusive(True)
         for i, design in enumerate(postcard.DESIGNS):

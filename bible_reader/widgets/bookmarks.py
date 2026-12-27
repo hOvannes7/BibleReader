@@ -75,8 +75,8 @@ class BookmarksDialog(ThemedDialog):
         self.setModal(False)
         self.setWindowTitle(i18n.s(self._lang).bookmarks)
         self.setWindowIcon(icons.app_icon(settings.icon))
-        self.resize(500 + 28, 600 + 28)
-        self.setMinimumSize(420 + 28, 420 + 28)
+        self.resize(500 + 64, 600 + 64)
+        self.setMinimumSize(420 + 64, 420 + 64)
 
         s = i18n.s(self._lang)
         root = self.root_layout

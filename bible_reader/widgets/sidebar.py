@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PySide6.QtCore import QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QFrame,
@@ -40,12 +40,13 @@ class BookRow(QFrame):
         self.setProperty("selected", False)
         self.setProperty("absent", False)
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(12, 7, 10, 7)
+        lay.setContentsMargins(10, 7, 10, 7)
         lay.setSpacing(6)
         self.name_label = QLabel(name, self)
         self.name_label.setObjectName("RowName")
         self.name_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        self.count_label = QLabel(count_text, self)
+        self.count_label = QLabel(count_text.split()[0], self)
+        self.count_label.setToolTip(count_text)
         self.count_label.setObjectName("RowCount")
         self.count_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         lay.addWidget(self.name_label)
@@ -92,11 +93,12 @@ class Sidebar(QWidget):
         self._lang = settings.lang
         self._palette: Palette = theme.palette(settings.theme)
         self._last_book_for_reveal: Optional[int] = None
+        self._click_anchor: Optional[tuple[int, int]] = None  # книга и её Y на экране
 
         self.setFixedWidth(300)
         root = QVBoxLayout(self)
-        root.setContentsMargins(14, 14, 8, 12)
-        root.setSpacing(10)
+        root.setContentsMargins(12, 12, 8, 10)
+        root.setSpacing(8)
 
         # Текст поиска книги живёт в шапке программы (поле «Найти книгу»);
         # сайдбар получает текст через set_search_query()
@@ -230,27 +232,34 @@ class Sidebar(QWidget):
                 group_title = getattr(s, f"g_{group}", group)
                 label = QLabel(group_title, self.scroll_body)
                 label.setObjectName("GroupLabel")
-                self.list_layout.addSpacing(4)
+                self.list_layout.addSpacing(10)
                 self.list_layout.addWidget(label)
-                self.list_layout.addSpacing(1)
+                self.list_layout.addSpacing(4)
+                # каждый раздел — отдельная карточка, чтобы список не сливался
+                card = QFrame(self.scroll_body)
+                card.setObjectName("GroupCard")
+                box = QVBoxLayout(card)
+                box.setContentsMargins(4, 4, 4, 4)
+                box.setSpacing(1)
+                self.list_layout.addWidget(card)
                 for idx in indices:
                     book = canon.BOOKS[idx]
                     row = BookRow(
                         idx,
                         book.name(self._lang),
                         i18n.fill(s.chapters_short, n=self.library.chapter_total(self.translation_id, idx)),
-                        self.scroll_body,
+                        card,
                     )
                     absent = book.id in self.absent
                     if absent:
                         row.set_absent(True, s.book_absent)
                     row.set_selected(idx == self.book_idx)
                     row.clicked.connect(self._on_book_clicked)
-                    self.list_layout.addWidget(row)
+                    box.addWidget(row)
                     self._book_rows[idx] = row
                     if idx == self.book_idx and not absent and not query:
-                        self._build_chapter_grid(idx, book, s)
-                self.list_layout.addSpacing(4)
+                        self._build_chapter_grid(idx, book, s, box)
+            self.list_layout.addSpacing(12)
 
         if not any_found:
             empty = QLabel(s.nothing_found, self.scroll_body)
@@ -262,19 +271,34 @@ class Sidebar(QWidget):
         self.list_layout.addStretch(1)
         self.update_chapter_marks()
         self.rebuild_progress()
-        QTimer.singleShot(0, lambda: self.scroll.verticalScrollBar().setValue(old))
+        anchor, self._click_anchor = self._click_anchor, None
+        QTimer.singleShot(0, lambda: self._restore_scroll(old, anchor))
+
+    def _row_top(self, row: BookRow) -> int:
+        return row.mapTo(self.scroll_body, QPoint(0, 0)).y()
+
+    def _restore_scroll(self, old: int, anchor: Optional[tuple[int, int]]) -> None:
+        bar = self.scroll.verticalScrollBar()
+        row = self._book_rows.get(anchor[0]) if anchor else None
+        if row is None:
+            bar.setValue(old)
+            return
+        # сначала пересчитываем раскладку, иначе координаты и диапазон старые
+        self.list_layout.activate()
+        self.scroll_body.adjustSize()
+        bar.setValue(self._row_top(row) - anchor[1])
 
     def _toggle_section(self, testament: str) -> None:
         self._section_open[testament] = not self._section_open.get(testament, True)
         self.rebuild()
 
-    def _build_chapter_grid(self, idx: int, book: canon.Book, s) -> None:
-        wrap = QWidget()
+    def _build_chapter_grid(self, idx: int, book: canon.Book, s, target: QVBoxLayout) -> None:
+        wrap = QWidget(target.parentWidget())
         wrap.setObjectName("ScrollBody")
         grid = QGridLayout(wrap)
-        grid.setContentsMargins(8, 6, 4, 10)
-        grid.setHorizontalSpacing(6)
-        grid.setVerticalSpacing(6)
+        grid.setContentsMargins(0, 4, 0, 8)
+        grid.setHorizontalSpacing(4)
+        grid.setVerticalSpacing(4)
         cols = 5
         read_set = self.read.get(book.id, set())
         total = self.library.chapter_total(self.translation_id, idx)
@@ -288,24 +312,8 @@ class Sidebar(QWidget):
             btn.clicked.connect(lambda _=False, ch=n: self.chapterSelected.emit(self.book_idx, ch))
             grid.addWidget(btn, (n - 1) // cols, (n - 1) % cols)
             self._chips.append((n, btn))
-        rows = (total + cols - 1) // cols
-        row_h = 32 + 6
-        content_h = 6 + rows * row_h + 10
-        max_h = 6 + 7 * row_h + 10  # целых 7 рядов, без обрезанных чипов
-        scroll = QScrollArea(self.scroll_body)
-        scroll.setObjectName("ChapterGridScroll")
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setWidget(wrap)
-        WheelStepFilter(scroll, 96)
-        scroll.setFixedHeight(min(content_h, max_h))
-        scroll.setVerticalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAsNeeded
-            if content_h > max_h
-            else Qt.ScrollBarPolicy.ScrollBarAlwaysOff
-        )
-        self.list_layout.addWidget(scroll)
+        # все главы сразу: вложенная прокрутка перехватывала бы колёсико
+        target.addWidget(wrap)
 
     def update_chapter_marks(self) -> None:
         if not (0 <= self.book_idx < len(canon.BOOKS)):
@@ -342,12 +350,24 @@ class Sidebar(QWidget):
         self.progress_label.setText(i18n.fill(s.progress_line, n=read_n, m=total))
 
     def _on_book_clicked(self, book_idx: int) -> None:
+        row = self._book_rows.get(book_idx)
+        if row is not None and book_idx != self.book_idx:
+            self._click_anchor = (book_idx, self._row_top(row) - self.scroll.verticalScrollBar().value())
         self.bookSelected.emit(book_idx)
 
     def reveal_current(self) -> None:
-        row = self._book_rows.get(self.book_idx)
-        if row is not None:
-            QTimer.singleShot(0, lambda: self.scroll.ensureWidgetVisible(row, 0, 60))
+        target: Optional[QWidget] = self._book_rows.get(self.book_idx)
+        if self.chapter_no > 1:
+            # дальняя глава: ведём прямо к ней, а не к названию книги
+            target = next((b for n, b in self._chips if n == self.chapter_no), target)
+        if target is not None:
+            QTimer.singleShot(0, lambda: self._ensure_visible(target))
+
+    def _ensure_visible(self, widget: QWidget) -> None:
+        # после пересборки списка раскладка может быть ещё не посчитана
+        self.list_layout.activate()
+        self.scroll_body.adjustSize()
+        self.scroll.ensureWidgetVisible(widget, 0, 60)
 
     def focus_search(self) -> None:
         # поле поиска теперь в шапке; метод оставлен для совместимости

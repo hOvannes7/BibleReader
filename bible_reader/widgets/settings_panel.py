@@ -84,6 +84,7 @@ class ThemeSwatch(QPushButton):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.theme_id = theme_id
         self._name = name
+        self.ui_palette: Palette = theme.palette(theme_id)
 
     def set_name(self, name: str) -> None:
         self._name = name
@@ -94,9 +95,11 @@ class ThemeSwatch(QPushButton):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         r = self.rect()
+        # подложка и название — цвета текущей темы, образец внутри — своей
+        ui = self.ui_palette
         if self.isChecked():
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor(pal.accent_soft))
+            p.setBrush(QColor(ui.accent_soft))
             p.drawRoundedRect(QRectF(1, 1, r.width() - 2, r.height() - 2), 12, 12)
         box = QRectF(10, 8, r.width() - 20, 40)
         p.setPen(QPen(QColor(pal.accent if self.isChecked() else pal.border), 1.6))
@@ -123,7 +126,7 @@ class ThemeSwatch(QPushButton):
         f2.setPixelSize(12)
         f2.setBold(self.isChecked())
         p.setFont(f2)
-        p.setPen(QColor(pal.text if self.isChecked() else pal.text_dim))
+        p.setPen(QColor(ui.text))
         p.drawText(
             QRectF(0, 52, r.width(), 24),
             int(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter),
@@ -323,6 +326,7 @@ class SettingsPanel(QFrame):
         self._theme_group.setExclusive(True)
         for i, tid in enumerate(theme.THEME_ORDER):
             sw = ThemeSwatch(tid, getattr(s, f"theme_{tid}", tid), card)
+            sw.ui_palette = self._palette
             sw.setChecked(tid == self.settings.theme)
             sw.clicked.connect(lambda _=False, t=tid: self._choose_theme(t))
             self._theme_group.addButton(sw)
@@ -446,7 +450,7 @@ class SettingsPanel(QFrame):
         btns = QHBoxLayout()
         btns.setContentsMargins(0, 0, 0, 0)
         refresh_btn = QPushButton(s.refresh, card)
-        refresh_btn.setObjectName("PillBtn")
+        refresh_btn.setObjectName("CardBtn")
         refresh_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         set_button_icon(refresh_btn, "refresh", pal.text, 16)
         refresh_btn.setToolTip(s.refresh_tooltip)
@@ -460,13 +464,13 @@ class SettingsPanel(QFrame):
         card, lay = self._card()
         lay.addWidget(self._section(s.reset_section))
         reset_settings_btn = QPushButton(s.settings_reset, card)
-        reset_settings_btn.setObjectName("PillBtn")
+        reset_settings_btn.setObjectName("CardBtn")
         reset_settings_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         reset_settings_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         reset_settings_btn.clicked.connect(self.resetRequested.emit)
         lay.addWidget(reset_settings_btn)
         reset_stats_btn = QPushButton(s.stats_reset, card)
-        reset_stats_btn.setObjectName("PillBtn")
+        reset_stats_btn.setObjectName("CardBtn")
         reset_stats_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         reset_stats_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         reset_stats_btn.clicked.connect(self.statsResetRequested.emit)
@@ -555,6 +559,7 @@ class SettingsPanel(QFrame):
         self._palette = pal
         set_button_icon(self.btn_close, "close", pal.text, 16)
         for sw in self._theme_swatches.values():
+            sw.ui_palette = pal
             sw.update()
         for btn in self.body.findChildren(QPushButton):
             name = btn.property("icon_name")

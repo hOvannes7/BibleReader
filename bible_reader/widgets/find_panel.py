@@ -98,8 +98,9 @@ class FindPanel(QFrame):
         self._timer.timeout.connect(self._recompute)
 
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(14, 12, 14, 12)
-        lay.setSpacing(8)
+        # Отступ 8 px: внешний радиус панели (16) = внутренний радиус поля (8) + отступ
+        lay.setContentsMargins(8, 8, 8, 8)
+        lay.setSpacing(6)
 
         top = QHBoxLayout()
         top.setSpacing(6)

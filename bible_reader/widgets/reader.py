@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QApplication,
     QMenu,
     QSizePolicy,
     QTextBrowser,
@@ -38,7 +39,7 @@ from .common import RoundedComboBox, set_button_icon
 def text_families(serif: bool) -> list[str]:
     if serif:
         return ["PT Serif", "Georgia", "Sylfaen", "SimSun", "Microsoft YaHei", "Segoe UI"]
-    return ["Segoe UI", "Microsoft YaHei UI", "Sylfaen", "Noto Sans", "Arial"]
+    return ["Inter Variable Text", "Inter Variable", "Segoe UI", "Microsoft YaHei UI", "Sylfaen", "Noto Sans", "Arial"]
 
 
 # Внутренние поля колонки: текст отступает от краёв viewport на HPAD слева/справа,
@@ -322,6 +323,10 @@ class ChapterView(QTextBrowser):
             self.document().setDocumentMargin(HPAD)
             self._apply_column()
             self._style_verse_anchors()
+            if keep_scroll:
+                # позицию возвращаем до перерисовки, иначе мелькает начало главы
+                self.document().documentLayout().documentSize()
+                sb.setValue(min(old_val, sb.maximum()))
         finally:
             self.setUpdatesEnabled(True)
         self._verse_format_ready = True
@@ -416,31 +421,42 @@ class ChapterView(QTextBrowser):
                 return int(anchor.split(":", 1)[1])
             except ValueError:
                 return None
-        # клики в полях страницы (вне viewport) тоже должны попадать в стих:
-        # зажимаем координату в пределы viewport, чтобы cursorForPosition не врал
-        vw = self.viewport().width()
-        probe = QPoint(max(0, min(pos.x(), max(0, vw - 1))), pos.y())
-        cur = self.cursorForPosition(probe)
-        rect = self.cursorRect(cur)
-        if pos.y() < rect.top() - 10 or pos.y() > rect.bottom() + 10:
-            return None
-        block = cur.block()
-        bstart = block.position()
-        bend = bstart + block.length()
-        spans = [(s, e, v) for (s, e, v) in self._verse_spans if bstart <= s < bend]
-        if not spans:
-            return None
-        cpos = cur.position()
-        best_v: Optional[int] = None
-        best_d = 1 << 30
-        for s, e, v in spans:
-            if s <= cpos <= e:
-                return v
-            d = s - cpos if cpos < s else cpos - e
-            if d < best_d:
-                best_d = d
-                best_v = v
-        return best_v
+        return self._nearest_verse(pos)
+
+    def _nearest_verse(self, pos: QPoint) -> Optional[int]:
+        """Стих ближайшей к точке строки: промежутки между строками и стихами
+        тоже относятся к стиху. Дальше 24 px от текста — стиха нет."""
+        doc = self.document()
+        layout = doc.documentLayout()
+        x = pos.x()
+        y = pos.y() + self.verticalScrollBar().value()
+        reach = 24.0
+        best: Optional[int] = None
+        best_key = (reach, float("inf"))
+        block = doc.begin()
+        while block.isValid():
+            br = layout.blockBoundingRect(block)
+            tl = block.layout()
+            if tl is not None and br.top() - reach <= y <= br.bottom() + reach:
+                bpos = block.position()
+                for i in range(tl.lineCount()):
+                    line = tl.lineAt(i)
+                    top = br.top() + line.y()
+                    dy = max(top - y, y - (top + line.height()), 0.0)
+                    if dy > best_key[0]:
+                        continue
+                    ls = bpos + line.textStart()
+                    le = ls + line.textLength()
+                    for start, end, verse in self._verse_spans:
+                        if end <= ls or start >= le:
+                            continue
+                        x1 = br.left() + line.cursorToX(max(start, ls) - bpos)[0]
+                        x2 = br.left() + line.cursorToX(min(end, le) - bpos)[0]
+                        key = (dy, max(min(x1, x2) - x, x - max(x1, x2), 0.0))
+                        if key < best_key:
+                            best, best_key = verse, key
+            block = block.next()
+        return best
 
     def center_on_verse(self, verse_no: int, fraction: float = 0.28) -> None:
         pos = self._first_verse_pos(verse_no)
@@ -471,7 +487,7 @@ class ChapterView(QTextBrowser):
             pos = self.viewport().mapFromGlobal(event.globalPosition().toPoint())
             press = self._press_pos
             self._press_pos = None
-            if press is not None and (pos - press).manhattanLength() <= 4:
+            if press is not None and (pos - press).manhattanLength() < QApplication.startDragDistance():
                 verse = self.verse_at(pos)
                 if verse is not None:
                     mods = event.modifiers()
@@ -516,7 +532,7 @@ class ChapterView(QTextBrowser):
                 super().mouseReleaseEvent(event)
                 return
             moved = (pos - press).manhattanLength()
-            if moved <= 4:
+            if moved < QApplication.startDragDistance():
                 verse = self.verse_at(pos)
                 if verse is not None:
                     mods = event.modifiers()
@@ -542,6 +558,9 @@ class ChapterView(QTextBrowser):
 
     def contextMenuEvent(self, event):  # noqa: N802
         pos: QPoint = self.viewport().mapFromGlobal(event.globalPos())
+        verse = self.verse_at(pos)
+        if verse is not None and verse not in self._selected_verses:
+            self.verseActivated.emit(verse, False, False)
         menu = self.build_menu(pos)
         menu.exec(event.globalPos())
 
@@ -757,12 +776,7 @@ class ReaderPane(QWidget):
         translation = self.library.translation(self.translation_id)
         rtl = bool(translation and translation.direction == "rtl")
         title = book.name(tlang)
-        subtitle = i18n.fill(
-            s.chapter_subtitle,
-            translation=i18n.translation_name(self._lang, self.translation_id),
-            n=self.chapter_no,
-            m=self.library.chapter_total(self.translation_id, self.book_idx),
-        )
+        subtitle = i18n.fill(s.chapter_short, n=self.chapter_no)
         eff_size = self.settings.font_size
         if not self.library.has_book(self.translation_id, book.id):
             self.chapter_data = None

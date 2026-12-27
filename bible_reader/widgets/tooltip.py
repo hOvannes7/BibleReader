@@ -16,7 +16,7 @@ from ..theme import Palette
 
 class GlassTooltip(QWidget):
     SHADOW = 8
-    RADIUS = 10
+    RADIUS = 8
 
     def __init__(self, palette: Palette):
         super().__init__(
@@ -86,29 +86,21 @@ class GlassTooltip(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         r = QRectF(self.rect()).adjusted(self.SHADOW, self.SHADOW, -self.SHADOW, -self.SHADOW)
-        # мягкая тень несколькими слоями
-        for i in range(4):
-            grow = i * 1.7
+        # мягкая тень (без бликов и глянца)
+        for i in range(3):
+            grow = i * 1.5
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor(0, 0, 0, 28 if pal.is_dark else 16))
+            p.setBrush(QColor(0, 0, 0, 22 if pal.is_dark else 14))
             p.drawRoundedRect(
-                r.adjusted(-grow, -grow + 2.0, grow, grow + 2.0),
+                r.adjusted(-grow, -grow + 1.5, grow, grow + 1.5),
                 self.RADIUS + grow,
                 self.RADIUS + grow,
             )
-        # стеклянный фон
         fill = QColor(pal.card if pal.is_dark else pal.page)
-        fill.setAlpha(205 if pal.is_dark else 228)
-        if pal.is_dark:
-            border = QColor(255, 255, 255, 36)
-        else:
-            border = QColor(0, 0, 0, 26)
+        fill.setAlpha(240 if pal.is_dark else 248)
+        border = QColor(pal.text)
+        border.setAlpha(26 if pal.is_dark else 24)
         p.setPen(QPen(border, 1.0))
         p.setBrush(fill)
         p.drawRoundedRect(r, self.RADIUS, self.RADIUS)
-        # лёгкий блик сверху (стекло)
-        gloss = QRectF(r.left() + 1, r.top() + 1, r.width() - 2, r.height() * 0.45)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(255, 255, 255, 12 if pal.is_dark else 60))
-        p.drawRoundedRect(gloss, self.RADIUS - 1.0, self.RADIUS - 1.0)
         p.end()

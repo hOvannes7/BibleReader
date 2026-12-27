@@ -32,7 +32,7 @@ class TopBar(QWidget):
     def __init__(self, library: Library, settings_pal: Palette, parent: Optional[QWidget] = None):
         super().__init__(parent)
         self.setObjectName("TopBar")
-        self.setFixedHeight(58)
+        self.setFixedHeight(56)
         self._palette = settings_pal
         self._anchor_provider = None
         self._sidebar_open = True
@@ -46,7 +46,7 @@ class TopBar(QWidget):
         self.book_search.setObjectName("BookSearchInput")
         self.book_search.setClearButtonEnabled(True)
         self.book_search.setMinimumWidth(100)
-        self.book_search.setFixedHeight(36)
+        self.book_search.setFixedHeight(34)
         self.book_search.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self._search_action = self.book_search.addAction(
             icons.icon("search", pal.text_dim, 16),
@@ -56,7 +56,7 @@ class TopBar(QWidget):
         # Центральная группа (адрес и стрелки) — выставляется вручную по центру
         self.btn_prev = icon_button("chevron-left", "", pal.text, 18, self)
         self.btn_address = QPushButton(self)
-        self.btn_address.setObjectName("PillBtn")
+        self.btn_address.setObjectName("AddressBtn")
         self.btn_address.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_address.setMinimumWidth(180)
         self.btn_address.setMaximumWidth(280)
@@ -85,9 +85,9 @@ class TopBar(QWidget):
 
         # кнопки окна (своя рамка вместо системной)
         self._is_maximized = False
-        self.btn_min = icon_button("win-min", "", pal.text, 18, self)
-        self.btn_max = icon_button("win-max", "", pal.text, 18, self)
-        self.btn_close = icon_button("win-close", "", pal.text, 18, self)
+        self.btn_min = icon_button("win-min", "", pal.text_dim, 16, self)
+        self.btn_max = icon_button("win-max", "", pal.text_dim, 16, self)
+        self.btn_close = icon_button("win-close", "", pal.text_dim, 16, self)
         for b in (self.btn_min, self.btn_max, self.btn_close):
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         for b in (
@@ -114,7 +114,7 @@ class TopBar(QWidget):
         right_lay.addWidget(self.btn_bookmarks)
         right_lay.addWidget(self.btn_theme)
         right_lay.addWidget(self.btn_settings)
-        right_lay.addSpacing(4)
+        right_lay.addSpacing(10)
         right_lay.addWidget(self.btn_min)
         right_lay.addWidget(self.btn_max)
         right_lay.addWidget(self.btn_close)
@@ -208,8 +208,11 @@ class TopBar(QWidget):
         if self._center.width() != cw or self._center.height() != ch:
             self._center.setFixedSize(cw, ch)
         gap = 10
-        left_end = self._left.geometry().right()
-        right_start = self._right.geometry().left()
+        rtl = self.layoutDirection() == Qt.LayoutDirection.RightToLeft
+        # в RTL группы меняются сторонами
+        first, last = (self._right, self._left) if rtl else (self._left, self._right)
+        left_end = first.geometry().right()
+        right_start = last.geometry().left()
         if self._anchor_provider is not None:
             anchor = self._anchor_provider()
         else:
@@ -259,6 +262,8 @@ class TopBar(QWidget):
         if idx >= 0:
             self.combo.setCurrentIndex(idx)
         self.combo.blockSignals(False)
+        # Подсказка нужна только у закрытого поля (полное название перевода,
+        # если оно не влезло); пока список открыт, её глушит MainWindow.eventFilter
         self.combo.setToolTip(self.combo.currentText())
         QTimer.singleShot(0, self._position_center)
 
@@ -294,6 +299,9 @@ class TopBar(QWidget):
         self.btn_sidebar.setToolTip(s.nav_panel)
         self.book_search.setPlaceholderText(s.find_book)
         self.book_search.setAccessibleName(s.find_book)
+        rtl = self.layoutDirection() == Qt.LayoutDirection.RightToLeft
+        set_button_icon(self.btn_prev, "chevron-right" if rtl else "chevron-left", self._palette.text, 18)
+        set_button_icon(self.btn_next, "chevron-left" if rtl else "chevron-right", self._palette.text, 18)
         self.btn_prev.setToolTip(s.prev_chapter)
         self.btn_next.setToolTip(s.next_chapter)
         self.btn_address.setToolTip(s.choose_book_chapter)

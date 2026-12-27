@@ -14,21 +14,21 @@ class FooterBar(QWidget):
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
         self.setObjectName("FooterBar")
-        self.setFixedHeight(64)
+        self.setFixedHeight(52)
         self._anchor_provider: Optional[Callable[[], int]] = None
         self._counter_text = ""
         self._hints_text = ""
 
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(16, 8, 16, 8)
+        lay.setContentsMargins(12, 6, 12, 6)
         lay.setSpacing(12)
 
         self.btn_prev = QPushButton(self)
-        self.btn_prev.setObjectName("PillBtn")
+        self.btn_prev.setObjectName("NavBtn")
         self.btn_prev.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_prev.setMaximumWidth(280)
         self.btn_next = QPushButton(self)
-        self.btn_next.setObjectName("PillBtn")
+        self.btn_next.setObjectName("NavBtn")
         self.btn_next.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_next.setMaximumWidth(280)
 
@@ -74,8 +74,12 @@ class FooterBar(QWidget):
         lay = self.layout()
         if lay is not None:
             lay.activate()
-        min_left = self.btn_prev.geometry().right() + 12
-        max_right = self.btn_next.geometry().left() - 12
+        # в RTL кнопки меняются местами
+        first, last = self.btn_prev, self.btn_next
+        if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+            first, last = last, first
+        min_left = first.geometry().right() + 12
+        max_right = last.geometry().left() - 12
         if max_right <= min_left:
             return
         if self._anchor_provider is not None:
@@ -122,8 +126,9 @@ class FooterBar(QWidget):
     ) -> None:
         self.btn_prev.setEnabled(prev_label is not None)
         self.btn_next.setEnabled(next_label is not None)
-        self.btn_prev.setText(prev_label or "←")
-        self.btn_next.setText(next_label or "→")
+        rtl = self.layoutDirection() == Qt.LayoutDirection.RightToLeft
+        self.btn_prev.setText(prev_label or ("→" if rtl else "←"))
+        self.btn_next.setText(next_label or ("←" if rtl else "→"))
         self._counter_text = counter
         self._hints_text = hints
         self.lbl_counter.setText(counter)

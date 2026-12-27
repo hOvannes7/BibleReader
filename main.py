@@ -55,9 +55,16 @@ def main() -> int:
         p = assets / name
         if p.exists():
             QFontDatabase.addApplicationFont(str(p))
+    # UI-шрифт Inter (OFL): лежит в assets/fonts рядом с PT Serif
+    fonts_dir = assets / "fonts"
+    if fonts_dir.exists():
+        for p in sorted(fonts_dir.glob("*.ttf")):
+            QFontDatabase.addApplicationFont(str(p))
 
     font = QFont()
-    font.setFamilies(["Segoe UI", "Microsoft YaHei UI", "Sylfaen", "Noto Sans", "Arial"])
+    font.setFamilies(
+        ["Inter Variable Text", "Inter Variable", "Segoe UI", "Microsoft YaHei UI", "Sylfaen", "Noto Sans", "Arial"]
+    )
     font.setPixelSize(13)
     app.setFont(font)
 

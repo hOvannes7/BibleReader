@@ -83,29 +83,26 @@ def _verse_anchor_html(
 def build_chapter_html(p: RenderParams) -> str:
     pal = p.palette
     size = round(p.font_size)
-    num_size = max(10, round(size * 0.6))
+    num_size = max(10, round(size * 0.58))
     small = max(10, round(size * 0.5))
-    h1 = round(size * 1.5)
-    sub = max(11, round(size * 0.6))
+    h1 = round(size * 1.58)
+    sub = max(11, round(size * 0.62))
     lh = max(120, round(p.line_height * 100))
-    gap = max(8, round(size * 0.42))
-    hdr_gap = max(10, round(size * 0.55))
-    # direction="rtl" для арабского: блок-направление и выравнивание по правому краю
+    gap = max(10, round(size * 0.48))
+    hdr_gap = max(16, round(size * 0.85))
+    # direction="rtl" для арабского: блок-направление (выравнивание Qt зеркалит сам)
     d = ' dir="rtl"' if p.rtl else ""
-    text_align = "right" if p.rtl else "left"
+    text_align = "left"  # в RTL-абзаце Qt сам прижимает «left» к правому краю
 
     out: list[str] = []
     out.append(
-        f'<p{d} align="center" style="margin-top:4px; margin-bottom:2px; font-size:{h1}px; '
-        f'line-height:125%; color:{pal.text};"><b>{_esc(p.book_title)}</b></p>'
-    )
-    out.append(
-        f'<p{d} align="center" style="margin-top:0px; margin-bottom:6px; font-size:{sub}px; '
-        f'color:{pal.text_dim};">{_esc(p.subtitle)}</p>'
+        f'<p{d} align="center" style="margin-top:{max(6, round(size * 0.45))}px; '
+        f'margin-bottom:{max(2, round(size * 0.12))}px; font-size:{h1}px; '
+        f'line-height:118%; color:{pal.text};"><b>{_esc(p.book_title)}</b></p>'
     )
     out.append(
         f'<p{d} align="center" style="margin-top:0px; margin-bottom:{hdr_gap}px; '
-        f'font-size:{sub}px; color:{pal.border};">—&nbsp;·&nbsp;—</p>'
+        f'font-size:{sub}px; color:{pal.text_dim};">{_esc(p.subtitle)}</p>'
     )
 
     def star_html(is_bm: bool) -> str:
@@ -145,7 +142,7 @@ def build_chapter_html(p: RenderParams) -> str:
                 label = i18n.fill(p.strings.zach_label, z=v.zach)
                 out.append(
                     f'<p{d} style="margin-top:{max(4, gap - 4)}px; margin-bottom:{max(14, gap)}px; '
-                    f'line-height:120%; font-size:{small}px; color:{pal.accent};">'
+                    f'line-height:120%; font-size:{small}px; color:{pal.text_dim};">'
                     f"<b>{_esc(label)}</b></p>"
                 )
             style = (

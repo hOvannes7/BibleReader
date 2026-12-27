@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Callable, Iterable, Optional
 
-from PySide6.QtCore import QEvent, QObject, QPoint, QSize, Qt, Signal
-from PySide6.QtGui import QColor
+from PySide6.QtCore import QEvent, QObject, QPoint, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPalette
 from PySide6.QtWidgets import (
     QButtonGroup,
     QComboBox,
@@ -17,12 +17,21 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSizeGrip,
     QSizePolicy,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
     QVBoxLayout,
     QWidget,
 )
 
 from .. import icons
 from ..theme import Palette
+
+
+def round_menu(menu: QWidget) -> None:
+    """Убирает прямоугольное окно и системную тень под скруглённым меню."""
+    menu.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
+    menu.setWindowFlag(Qt.WindowType.NoDropShadowWindowHint, True)
+    menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
 
 
 def set_button_icon(btn: QPushButton, name: str, color: str, size: int = 18) -> None:
@@ -77,7 +86,7 @@ class SegmentedControl(QWidget):
         super().__init__(parent)
         self._layout = QHBoxLayout(self)
         self._layout.setContentsMargins(0, 0, 0, 0)
-        self._layout.setSpacing(4)
+        self._layout.setSpacing(2)
         self._group = QButtonGroup(self)
         self._group.setExclusive(True)
         self._buttons: list[QPushButton] = []
@@ -122,6 +131,69 @@ class SegmentedControl(QWidget):
         return self._index
 
 
+class _ComboItemDelegate(QStyledItemDelegate):
+    """Пункты выпадающего списка: текущий — акцентом, под курсором — плашка.
+
+    QSS-псевдосостояния `::item:hover` у popup-окна QComboBox в Qt не срабатывают,
+    поэтому подсветку рисуем сами, по свойству `hoverRow` на view.
+    """
+
+    def sizeHint(self, option, index):  # noqa: N802
+        size = super().sizeHint(option, index)
+        size.setHeight(max(32, size.height() + 8))
+        return size
+
+    def paint(self, painter, option, index):  # noqa: N802
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        view = option.widget
+        row = index.row()
+        hover_row = None
+        cur_row = -1
+        if view is not None:
+            try:
+                raw = view.property("hoverRow")
+                hover_row = int(raw) if raw is not None else None
+            except (TypeError, ValueError):
+                hover_row = None
+            try:
+                cur_row = view.currentIndex().row()
+            except Exception:
+                cur_row = -1
+        pal = option.palette
+        dark = pal.color(QPalette.ColorRole.Base).lightness() < 128
+        rect = option.rect
+        hovered = hover_row is not None and row == hover_row
+        current = row == cur_row
+        if hovered:
+            wash = QColor(pal.color(QPalette.ColorRole.Highlight))
+            wash.setAlpha(46 if dark else 40)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(wash)
+            painter.drawRoundedRect(rect.adjusted(0, 1, 0, -1), 6, 6)
+        color = (
+            pal.color(QPalette.ColorRole.Highlight)
+            if current
+            else pal.color(QPalette.ColorRole.Text)
+        )
+        font = QFont(option.font)
+        if current:
+            font.setWeight(QFont.Weight.DemiBold)
+        elif hovered:
+            font.setWeight(QFont.Weight.Medium)
+        painter.setFont(font)
+        painter.setPen(color)
+        text_rect = rect.adjusted(10, 0, -10, 0)
+        text = str(index.data() or "")
+        text = painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, text_rect.width())
+        painter.drawText(
+            text_rect,
+            int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft),
+            text,
+        )
+        painter.restore()
+
+
 class RoundedComboBox(QComboBox):
     """QComboBox с по-настоящему скруглённым всплывающим списком.
 
@@ -130,6 +202,59 @@ class RoundedComboBox(QComboBox):
     углами окна. Делаем окно списка прозрачным и без рамки.
     """
 
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self.setItemDelegate(_ComboItemDelegate(self))
+
+    def _container(self) -> Optional[QWidget]:
+        """Всплывающее окно-контейнер QComboBox (QComboBoxPrivateContainer)."""
+        view = self.view()
+        if view is None:
+            return None
+        win = view.window()
+        if win is None or win is self:
+            return None
+        return win
+
+    def _place_popup_below(self) -> None:
+        """Всегда открывает список под полем, а не поверх него и не вверх."""
+        view = self.view()
+        if view is None or not view.isVisible():
+            return
+        container = self._container()
+        if container is None:
+            return
+        gap = 4
+        x = self.mapToGlobal(QPoint(0, 0)).x()
+        if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+            x = self.mapToGlobal(QPoint(self.width() - container.width(), 0)).x()
+        y = self.mapToGlobal(QPoint(0, self.height() + gap)).y()
+        screen = self.screen()
+        if screen is not None:
+            avail = screen.availableGeometry()
+            x = max(avail.left(), min(x, avail.right() - container.width() + 1))
+        container.move(x, y)
+
+    def _clear_hover(self) -> None:
+        """Снимает подсветку и возвращает «текущий» на реально выбранный пункт."""
+        view = self.view()
+        if view is None:
+            return
+        changed = False
+        if view.property("hoverRow") is not None:
+            view.setProperty("hoverRow", None)
+            changed = True
+        try:
+            if view.currentIndex().isValid() and view.currentIndex().row() != self.currentIndex():
+                idx = view.model().index(self.currentIndex(), 0)
+                if idx.isValid():
+                    view.setCurrentIndex(idx)
+                    changed = True
+        except Exception:
+            pass
+        if changed:
+            view.viewport().update()
+
     def showPopup(self):  # noqa: N802
         view = self.view()
         if view is not None:
@@ -137,7 +262,43 @@ class RoundedComboBox(QComboBox):
             if win is not None and win is not self:
                 win.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
                 win.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
+                # Отключаем системную тень окна: она квадратная и торчит из-под
+                # скруглённого списка (Windows рисует её по прямоугольнику окна)
+                win.setWindowFlag(Qt.WindowType.NoDropShadowWindowHint, True)
+                # QComboBoxPrivateContainer сам рисует квадратную панель с рамкой —
+                # гасим её, чтобы были видны только скруглённые края списка
+                win.setStyleSheet(
+                    "QComboBoxPrivateContainer { background: transparent; border: none; }"
+                )
+                win.installEventFilter(self)
+            view.setProperty("hoverRow", None)
+            try:
+                if view.model() is not None and 0 <= self.currentIndex() < view.model().rowCount():
+                    view.setCurrentIndex(view.model().index(self.currentIndex(), 0))
+            except Exception:
+                pass
+            view.viewport().installEventFilter(self)
         super().showPopup()
+        self._place_popup_below()
+        QTimer.singleShot(0, self._place_popup_below)
+
+    def eventFilter(self, obj, event):  # noqa: N802
+        view = self.view()
+        if view is not None and obj is view.viewport():
+            et = event.type()
+            if et in (QEvent.Type.MouseMove, QEvent.Type.HoverMove):
+                pos = event.position().toPoint()
+                idx = view.indexAt(pos)
+                row = idx.row() if idx.isValid() else None
+                if view.property("hoverRow") != row:
+                    view.setProperty("hoverRow", row)
+                    view.viewport().update()
+            elif et == QEvent.Type.Leave:
+                self._clear_hover()
+        elif view is not None and obj is self._container():
+            if event.type() in (QEvent.Type.Show, QEvent.Type.Resize):
+                QTimer.singleShot(0, self._place_popup_below)
+        return super().eventFilter(obj, event)
 
 
 class SearchPill(QPushButton):
@@ -166,7 +327,7 @@ class SearchPill(QPushButton):
             lay.setContentsMargins(0, 0, 0, 0)
             lay.setSpacing(0)
             lay.setAlignment(self._icon_label, Qt.AlignmentFlag.AlignCenter)
-        self.setFixedSize(38, 36)
+        self.setFixedSize(32, 32)
 
     def set_palette_colors(self, text_dim: str, text: str) -> None:
         self._icon_label.setPixmap(icons.render_pixmap("search", text_dim, 16, 2.0))
@@ -189,7 +350,8 @@ class ThemedDialog(QDialog):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
 
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(14, 14, 14, 14)
+        # поля не меньше размытия тени, иначе она обрезается прямоугольником
+        outer.setContentsMargins(32, 26, 32, 38)
         outer.setSpacing(0)
 
         self.surface = QFrame(self)
@@ -197,9 +359,9 @@ class ThemedDialog(QDialog):
         outer.addWidget(self.surface)
 
         shadow = QGraphicsDropShadowEffect(self.surface)
-        shadow.setBlurRadius(42)
-        shadow.setOffset(0, 10)
-        shadow.setColor(QColor(0, 0, 0, 150))
+        shadow.setBlurRadius(32)
+        shadow.setOffset(0, 6)
+        shadow.setColor(QColor(0, 0, 0, 130 if palette.is_dark else 60))
         self.surface.setGraphicsEffect(shadow)
 
         self.root_layout = QVBoxLayout(self.surface)

@@ -110,165 +110,175 @@ def _make(
 
 
 PALETTES: dict[str, Palette] = {
+    # Страница — самая «бумажная» поверхность, рамка вокруг чуть темнее.
+    # Контраст основного текста держим около 9–13:1: читается долго и не режет глаза.
+    # Графит: тёплый нейтральный серый, приглушённый голубой акцент.
     "dark": _make(
         "dark",
         True,
-        bg="#0e1118",
-        panel="#11141c",
-        page="#0f1219",
-        card="#191e2a",
-        card_hover="#202737",
-        text="#e3e7f0",
-        text_dim="#8b94a8",
-        accent="#6f9ffc",
-        accent_hover="#8fb5ff",
-        accent_soft="#22314f",
-        accent_text="#081018",
-        border="#232a3b",
-        verse_num="#73809b",
-        highlight_bg="#6b5520",
-        focus_bg="#243758",
-        danger="#e2687a",
+        bg="#18191b",
+        panel="#1d1e21",
+        page="#202124",
+        card="#2a2c30",
+        card_hover="#34363b",
+        text="#d6d3cc",
+        text_dim="#9d9b96",
+        accent="#8fadd9",
+        accent_hover="#a6c0e6",
+        accent_soft="#2d3849",
+        accent_text="#121821",
+        border="#34363b",
+        verse_num="#85837e",
+        highlight_bg="#57491f",
+        focus_bg="#2c3442",
+        danger="#e07a7f",
     ),
+    # Старая книга: кремовая бумага, коричневые чернила, киноварь.
     "sepia": _make(
         "sepia",
         False,
-        bg="#f2e9d4",
-        panel="#ece1c8",
-        page="#f7f0df",
-        card="#efe4cb",
-        card_hover="#e7d9bc",
-        text="#3a3124",
-        text_dim="#8a7a62",
-        accent="#9c5a2e",
-        accent_hover="#b06a3a",
-        accent_soft="#e9d8b8",
-        accent_text="#fff8ec",
-        border="#dbcdae",
-        verse_num="#a69372",
-        highlight_bg="#f2d27a",
-        focus_bg="#ebd8ae",
-        danger="#b5432f",
+        bg="#e6d9bf",
+        panel="#eadfc7",
+        page="#f3ead6",
+        card="#ddcdac",
+        card_hover="#d3c09b",
+        text="#43362a",
+        text_dim="#6e5d48",
+        accent="#94452b",
+        accent_hover="#7c3720",
+        accent_soft="#e2caa5",
+        accent_text="#fdf6e8",
+        border="#d2c09d",
+        verse_num="#8d7759",
+        highlight_bg="#ebcf7e",
+        focus_bg="#e9d9b6",
+        danger="#a83a2c",
     ),
+    # Светлая: мягкая бумага без чистого белого, чернильно-синий акцент.
     "light": _make(
         "light",
         False,
-        bg="#f3f3ef",
-        panel="#ebebe5",
-        page="#fcfbf8",
-        card="#f2f1ec",
-        card_hover="#e7e6df",
-        text="#1f242d",
-        text_dim="#6d7484",
-        accent="#2f6fe4",
-        accent_hover="#4a84ee",
-        accent_soft="#dfe9ff",
+        bg="#e9e8e4",
+        panel="#efeeea",
+        page="#f7f6f2",
+        card="#e2e0da",
+        card_hover="#d8d6cf",
+        text="#2c2e33",
+        text_dim="#5f6167",
+        accent="#3b5f9e",
+        accent_hover="#2f4e85",
+        accent_soft="#d9e0ee",
         accent_text="#ffffff",
-        border="#dfded6",
-        verse_num="#9aa1b1",
-        highlight_bg="#ffe38a",
-        focus_bg="#e0eaff",
-        danger="#d2433a",
+        border="#d5d3cc",
+        verse_num="#83848a",
+        highlight_bg="#f5dc8c",
+        focus_bg="#e2e7f1",
+        danger="#b83f38",
     ),
+    # Полночь: индиго и свет латунной лампады.
     "midnight": _make(
         "midnight",
         True,
-        bg="#090e1e",
-        panel="#0b1124",
-        page="#0a1020",
-        card="#131c38",
-        card_hover="#1a2649",
-        text="#dee5ff",
-        text_dim="#8996bd",
-        accent="#a48dff",
-        accent_hover="#b9a6ff",
-        accent_soft="#2a2657",
-        accent_text="#0f0b28",
-        border="#1d2849",
-        verse_num="#6e7cab",
-        highlight_bg="#4d3f8f",
-        focus_bg="#2c2a66",
-        danger="#ff7d90",
+        bg="#111524",
+        panel="#141929",
+        page="#181d2f",
+        card="#232a42",
+        card_hover="#2d3551",
+        text="#d3d2da",
+        text_dim="#989bb2",
+        accent="#d6b375",
+        accent_hover="#e4c58d",
+        accent_soft="#353043",
+        accent_text="#1c1608",
+        border="#2c334d",
+        verse_num="#7f829d",
+        highlight_bg="#55461f",
+        focus_bg="#2b2d45",
+        danger="#e8818e",
     ),
+    # Лес: хвойная зелень, акцент цвета мха.
     "forest": _make(
         "forest",
         True,
-        bg="#0c1512",
-        panel="#0f1b17",
-        page="#0d1815",
-        card="#16261f",
-        card_hover="#1d3229",
-        text="#e1efe7",
-        text_dim="#86a595",
-        accent="#5fd3a0",
-        accent_hover="#7ee0b4",
-        accent_soft="#1b3b2e",
-        accent_text="#06140e",
-        border="#1f3a2f",
-        verse_num="#6e9483",
-        highlight_bg="#5f541e",
-        focus_bg="#1d4535",
-        danger="#e8727d",
+        bg="#141b17",
+        panel="#17201b",
+        page="#1b251f",
+        card="#25322a",
+        card_hover="#2e3e34",
+        text="#d3dacd",
+        text_dim="#96a596",
+        accent="#a9c686",
+        accent_hover="#bdd89b",
+        accent_soft="#2f412e",
+        accent_text="#131b0d",
+        border="#2f3f35",
+        verse_num="#7c8c7d",
+        highlight_bg="#554d20",
+        focus_bg="#2a3b2c",
+        danger="#df8178",
     ),
+    # Море: глубокий петроль, акцент морской волны.
     "ocean": _make(
         "ocean",
         True,
-        bg="#08161e",
-        panel="#0a1c26",
-        page="#091921",
-        card="#102833",
-        card_hover="#163544",
-        text="#e0f0f7",
-        text_dim="#82a3b4",
-        accent="#4fc3e8",
-        accent_hover="#72d2f0",
-        accent_soft="#143a4c",
-        accent_text="#04141c",
-        border="#183848",
-        verse_num="#6a93a5",
-        highlight_bg="#5c4f1c",
-        focus_bg="#164457",
-        danger="#ee6f7f",
+        bg="#0f1c21",
+        panel="#122228",
+        page="#16282f",
+        card="#1f363f",
+        card_hover="#28434e",
+        text="#cfdcdd",
+        text_dim="#91a9ae",
+        accent="#6fc6bd",
+        accent_hover="#8bd8cf",
+        accent_soft="#1d4044",
+        accent_text="#06201e",
+        border="#28424b",
+        verse_num="#789298",
+        highlight_bg="#544c22",
+        focus_bg="#1e3b42",
+        danger="#e4817f",
     ),
+    # Роза: пудровая бумага, винный акцент.
     "rose": _make(
         "rose",
         False,
-        bg="#f7efec",
-        panel="#f1e3de",
-        page="#fcf6f3",
-        card="#f3e7e2",
-        card_hover="#ead7d1",
-        text="#3b2b2b",
-        text_dim="#8d7373",
-        accent="#bf5d6b",
-        accent_hover="#d07280",
-        accent_soft="#f3d8dc",
-        accent_text="#fff7f6",
-        border="#e4d1cb",
-        verse_num="#b19595",
-        highlight_bg="#f3d489",
-        focus_bg="#f2dade",
-        danger="#b5432f",
+        bg="#eddfde",
+        panel="#f1e5e4",
+        page="#f9f0ee",
+        card="#e6d3d3",
+        card_hover="#ddc5c6",
+        text="#43303a",
+        text_dim="#745c66",
+        accent="#9c3f60",
+        accent_hover="#842f4e",
+        accent_soft="#ecd2da",
+        accent_text="#fff7f8",
+        border="#ddc8ca",
+        verse_num="#93787f",
+        highlight_bg="#f2d78f",
+        focus_bg="#f1dde1",
+        danger="#ab3a30",
     ),
+    # Олива: серо-зелёный лён, оливковый акцент.
     "olive": _make(
         "olive",
         False,
-        bg="#f1f0e4",
-        panel="#e9e8d7",
-        page="#f8f7ee",
-        card="#efeedd",
-        card_hover="#e4e3cf",
-        text="#2e3122",
-        text_dim="#76785e",
-        accent="#6c7f36",
-        accent_hover="#7f9443",
-        accent_soft="#e2e6c9",
-        accent_text="#ffffff",
-        border="#d8d7c1",
-        verse_num="#9a9c80",
-        highlight_bg="#f0d98c",
-        focus_bg="#e6ebcf",
-        danger="#b5432f",
+        bg="#e2e3d3",
+        panel="#e7e8d9",
+        page="#f1f1e5",
+        card="#d8dac5",
+        card_hover="#cdd0b7",
+        text="#30342a",
+        text_dim="#5d6250",
+        accent="#5c6a23",
+        accent_hover="#4a5619",
+        accent_soft="#d9dfb6",
+        accent_text="#fbfcf0",
+        border="#cccfb6",
+        verse_num="#7d826a",
+        highlight_bg="#eed682",
+        focus_bg="#e3e7c9",
+        danger="#a94032",
     ),
 }
 
@@ -289,42 +299,53 @@ QWidget { color: $text; font-size: $body; }
 QMainWindow, QDialog { background: $bg; }
 #Root { background: $bg; border: 1px solid $border; }
 #Body { background: $bg; }
-#TopBar { background: $bg; border-bottom: 1px solid $border; }
-#Sidebar { background: $panel; border-right: 1px solid $border; }
+#TopBar { background: $bg; border: none; }
+#Sidebar { background: $bg; border: none; }
 #SidebarScroll, #SettingsScroll, #NavScroll, #ChapterGridScroll, #BookmarksScroll { background: transparent; border: none; }
 #ScrollBody { background: transparent; }
 #ReaderArea { background: $page; }
 #ReaderPane { background: $page; }
 #PaneHeader { background: $page; border-bottom: 1px solid $border; }
-#FooterBar { background: $bg; border-top: 1px solid $border; }
+#FooterBar { background: $bg; border: none; }
 QTextBrowser#Reader { background: $page; border: none; color: $text; selection-background-color: $accent_soft; selection-color: $text; }
 QLabel { background: transparent; }
 QLabel#Muted { color: $text_dim; }
 QLabel#Faint { color: $text_faint; }
-QLabel#SectionLabel { color: $text_dim; font-size: $small; font-weight: 700; }
-QLabel#CardTitle { color: $text; font-size: $h2; font-weight: 700; }
+QLabel#SectionLabel { color: $text_dim; font-size: $small; font-weight: 600; }
+QLabel#CardTitle { color: $text; font-size: $h2; font-weight: 600; }
 QLabel#Value { color: $text_dim; font-size: $small; }
 QLabel#SearchPillText { color: $text_dim; }
-QLabel#Badge { color: $accent; font-size: $small; font-weight: 700; }
-QLabel#EmptyTitle { color: $text; font-size: $h1; font-weight: 700; }
+QLabel#Badge { color: $accent; font-size: $small; font-weight: 600; }
+QLabel#EmptyTitle { color: $text; font-size: $h1; font-weight: 600; }
 QLabel#EmptyText { color: $text_dim; font-size: $h2; }
-QLabel#FooterChapter { color: $text; font-size: $body; font-weight: 600; }
-QLabel#FooterHints { color: $text_faint; font-size: $small; }
+QLabel#FooterChapter { color: $text_dim; font-size: $small; font-weight: 500; }
+QLabel#FooterHints { color: $text_dim; font-size: $small; }
 QLabel#SearchHint { color: $text_dim; font-size: $small; }
 
 QPushButton { background: transparent; border: none; color: $text; padding: $pad6 $pad10; border-radius: $r8; font-size: $btn; }
-QPushButton:hover { background: $card; }
+QPushButton:hover { background: $card_hover; }
 QPushButton:pressed { background: $accent_soft; }
 QPushButton:disabled { color: $text_faint; }
-QPushButton#IconBtn { padding: $pad7; border-radius: $r9; background: transparent; }
-QPushButton#IconBtn:hover { background: $card; }
+QPushButton#IconBtn { padding: $pad7; border-radius: $r8; background: transparent; }
+QPushButton#IconBtn:hover { background: $card_hover; }
 QPushButton#IconBtn:pressed { background: $accent_soft; }
 QPushButton#IconBtn:checked { background: $accent_soft; }
-QPushButton#PillBtn { background: $card; border: 1px solid $border; padding: $pad7 $pad14; border-radius: $r10; font-weight: 600; }
-QPushButton#PillBtn:hover { background: $card_hover; border-color: $accent; }
+QPushButton#PillBtn { background: $card; border: none; padding: $pad7 $pad14; border-radius: $r8; font-weight: 600; }
+QPushButton#PillBtn:hover { background: $card_hover; }
 QPushButton#PillBtn:pressed { background: $accent_soft; }
-QPushButton#PillBtn:disabled { color: $text_faint; background: $card; border-color: $border; }
-QPushButton#AccentBtn { background: $accent; color: $accent_text; font-weight: 600; padding: $pad8 $pad16; border-radius: $r10; }
+QPushButton#PillBtn:disabled { color: $text_faint; background: $card; }
+QPushButton#CardBtn { background: $bg; border: none; padding: $pad7 $pad14; border-radius: $r8; font-weight: 600; }
+QPushButton#CardBtn:hover { background: $card_hover; }
+QPushButton#CardBtn:pressed { background: $accent_soft; }
+QPushButton#CardBtn:disabled { color: $text_faint; background: $bg; }
+QPushButton#AddressBtn { background: transparent; border: none; padding: $pad6 $pad10; border-radius: $r8; font-weight: 600; }
+QPushButton#AddressBtn:hover { background: $card_hover; }
+QPushButton#AddressBtn:pressed { background: $accent_soft; }
+QPushButton#NavBtn { background: transparent; border: none; padding: $pad7 $pad10; border-radius: $r8; color: $text_dim; font-weight: 500; }
+QPushButton#NavBtn:hover { background: $card; color: $text; }
+QPushButton#NavBtn:pressed { background: $accent_soft; color: $text; }
+QPushButton#NavBtn:disabled { color: $text_faint; }
+QPushButton#AccentBtn { background: $accent; color: $accent_text; font-weight: 600; padding: $pad8 $pad16; border-radius: $r8; }
 QPushButton#AccentBtn:hover { background: $accent_hover; }
 QPushButton#LinkBtn { color: $accent; padding: $pad4 2px; text-align: left; background: transparent; }
 QPushButton#LinkBtn:hover { background: transparent; color: $accent_hover; }
@@ -332,59 +353,57 @@ QPushButton#BookRow { text-align: left; padding: $pad7 $pad10; border-radius: $r
 QPushButton#BookRow:hover { background: $card; }
 QPushButton#BookRow:checked { background: $accent_soft; color: $accent; font-weight: 600; }
 QPushButton#BookRow:disabled { color: $text_faint; }
-QPushButton#SectionToggle { text-align: left; padding: $pad6 4px; border-radius: $r8; font-weight: 700; font-size: $h2; }
+QPushButton#SectionToggle { text-align: left; padding: $pad6 4px; border-radius: $r8; font-weight: 600; font-size: $body; }
 QPushButton#SectionToggle:hover { background: $card; }
-QPushButton#ChapterChip { background: $card; border: 1px solid transparent; border-radius: $r8; min-width: $chipw; max-width: $chipw; min-height: $chiph; max-height: $chiph; padding: 0px; font-size: $chipfont; color: $text; }
-QPushButton#ChapterChip:hover { background: $accent_soft; border-color: $accent; }
-QPushButton#ChapterChip[state="read"] { background: $accent_soft; color: $accent; }
-QPushButton#ChapterChip[state="current"] { background: $accent; color: $accent_text; font-weight: 700; border-color: $accent; }
-QPushButton#SegBtn { background: transparent; border: 1px solid transparent; border-radius: $r8; padding: $pad6 $pad10; color: $text_dim; }
-QPushButton#SegBtn:hover { color: $text; background: $card; }
-QPushButton#SegBtn:checked { background: $card; color: $text; border-color: $border; font-weight: 600; }
-QPushButton#ThemeSwatch { background: transparent; border: 2px solid transparent; border-radius: $r12; padding: 0px; }
-QPushButton#ThemeSwatch:hover { border-color: $border; }
-QPushButton#ThemeSwatch:checked { border-color: $accent; background: $card; }
+QPushButton#ChapterChip { background: transparent; border: none; border-radius: $r8; min-width: $chipw; max-width: $chipw; min-height: $chiph; max-height: $chiph; padding: 0px; font-size: $chipfont; color: $text_dim; }
+QPushButton#ChapterChip:hover { background: $card; color: $text; }
+QPushButton#ChapterChip[state="read"] { background: transparent; color: $accent; font-weight: 600; }
+QPushButton#ChapterChip[state="read"]:hover { background: $accent_soft; }
+QPushButton#ChapterChip[state="current"] { background: $accent; color: $accent_text; font-weight: 700; }
+QPushButton#ChapterChip[state="current"]:hover { background: $accent_hover; color: $accent_text; }
+QPushButton#SegBtn { background: transparent; border: none; border-radius: $r8; padding: $pad6 $pad10; color: $text_dim; }
+QPushButton#SegBtn:hover { color: $text; background: $card_hover; }
+QPushButton#SegBtn:checked { background: $accent_soft; color: $text; font-weight: 600; }
+QPushButton#ThemeSwatch { background: transparent; border: none; border-radius: $r12; padding: 0px; }
 QPushButton#IconPick { background: $card; border: 2px solid transparent; border-radius: $r10; padding: $pad4; }
 QPushButton#IconPick:hover { border-color: $border; }
 QPushButton#IconPick:checked { border-color: $accent; background: $accent_soft; }
-QPushButton#FindRow { text-align: left; background: $accent_soft; border: 1px solid $accent; border-radius: $r10; padding: $pad8 $pad12; color: $text; font-weight: 600; }
+QPushButton#FindRow { text-align: left; background: $accent_soft; border: none; border-radius: $r8; padding: $pad8 $pad12; color: $text; font-weight: 600; }
 QPushButton#FindRow:hover { background: $accent; color: $accent_text; }
-QPushButton#SearchPill { background: $card; border: 1px solid $border; border-radius: $r10; padding: 0px $pad10; min-height: $pillh; text-align: left; }
-QPushButton#SearchPill:hover { border-color: $accent; background: $card_hover; }
-QPushButton#SearchPill:pressed { background: $accent_soft; border-color: $accent; }
-QPushButton#SearchPill:checked { background: $accent_soft; border-color: $accent; }
-QPushButton#SearchPill:checked:hover { background: $accent_soft; border-color: $accent; }
-QPushButton#BookmarkRow { background: $card; border: 1px solid $border; border-radius: $r12; padding: $pad10; text-align: left; }
-QPushButton#BookmarkRow:hover { border-color: $accent; background: $card_hover; }
+QPushButton#SearchPill { background: transparent; border: none; border-radius: $r8; padding: 0px; text-align: left; }
+QPushButton#SearchPill:hover { background: $card_hover; }
+QPushButton#SearchPill:pressed { background: $accent_soft; }
+QPushButton#SearchPill:checked { background: $accent_soft; }
+QPushButton#BookmarkRow { background: $card; border: none; border-radius: $r12; padding: $pad10; text-align: left; }
+QPushButton#BookmarkRow:hover { background: $card_hover; }
 QPushButton#DesignTile { background: transparent; border: none; padding: 0px; }
 
-QLineEdit { background: $card; border: 1px solid $border; border-radius: $r9; padding: $pad7 $pad10; color: $text; selection-background-color: $accent_soft; selection-color: $text; }
+QLineEdit { background: $card; border: 1px solid transparent; border-radius: $r8; padding: $pad7 $pad10; color: $text; selection-background-color: $accent_soft; selection-color: $text; }
 QLineEdit:focus { border-color: $accent; }
 QLineEdit#BigInput { padding: $pad9 $pad12; font-size: $h2; border-radius: $r10; }
-QLineEdit#BookSearchInput { padding: 0px $pad10; border-radius: $r10; min-height: $pillh; }
-QComboBox { background: $card; border: 1px solid $border; border-radius: $r9; padding: $pad7 $pad28 $pad7 $pad10; color: $text; }
-QComboBox:hover { border-color: $accent; }
+QLineEdit#BookSearchInput { padding: 0px $pad10; border-radius: $r8; min-height: $pillh; }
+QComboBox { background: transparent; border: 1px solid transparent; border-radius: $r8; padding: $pad6 $pad28 $pad6 $pad10; color: $text; }
+QComboBox:hover { background: $card_hover; }
 QComboBox:focus { border-color: $accent; }
 QComboBox::drop-down { border: none; width: $pad28; }
 QComboBox::down-arrow { image: url($chevron); width: $arrow; height: $arrow; }
-QComboBox QAbstractItemView { background: $card; border: 1px solid $border; border-radius: $r8; padding: 4px; outline: 0; selection-background-color: $accent_soft; selection-color: $text; }
-QComboBox QAbstractItemView::item { min-height: $itemh; padding: 4px 8px; border-radius: 6px; color: $text; }
+QComboBox QAbstractItemView { background: $card; border: 1px solid $border; border-radius: $r10; padding: 4px; outline: 0; }
 
 QCheckBox { spacing: $pad8; color: $text; }
-QCheckBox::indicator { width: $cb; height: $cb; border: 1px solid $border; border-radius: $r5; background: $card; }
+QCheckBox::indicator { width: $cb; height: $cb; border: 1px solid $border; border-radius: $r5; background: transparent; }
 QCheckBox::indicator:hover { border-color: $accent; }
 QCheckBox::indicator:checked { background: $accent; border-color: $accent; image: url($check); }
 
 QSlider { min-height: $sldh; }
-QSlider::groove:horizontal { height: 4px; background: $border; border-radius: 2px; }
+QSlider::groove:horizontal { height: 4px; background: $card_hover; border-radius: 2px; }
 QSlider::sub-page:horizontal { background: $accent; border-radius: 2px; }
-QSlider::add-page:horizontal { background: $border; border-radius: 2px; }
+QSlider::add-page:horizontal { background: $card_hover; border-radius: 2px; }
 QSlider::handle:horizontal { width: 14px; height: 14px; margin: -5px 0; border-radius: 7px; background: $accent; }
 QSlider::handle:horizontal:hover { background: $accent_hover; }
 
 QScrollBar:vertical { background: transparent; width: $sbw; margin: 2px 1px; }
 QScrollBar::handle:vertical { background: $scroll; border-radius: 3px; min-height: 36px; }
-QScrollBar::handle:vertical:hover { background: $accent; }
+QScrollBar::handle:vertical:hover { background: $text_dim; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
 QScrollBar[scrollHidden="true"]:vertical { background: transparent; }
@@ -402,23 +421,23 @@ QListWidget#FindList::item { padding: 0px; margin: 0px 0px 2px 0px; }
 QListWidget#FindList::item:hover { background: transparent; }
 QListWidget#FindList::item:selected { background: transparent; }
 
-QMenu { background: $card; border: 1px solid $border; border-radius: $r10; padding: 6px; }
+QMenu { background: $card; border: 1px solid $border; border-radius: $r12; padding: 6px; }
 QMenu::item { padding: $pad7 24px $pad7 12px; border-radius: 6px; color: $text; }
 QMenu::item:selected { background: $accent_soft; }
 QMenu::item:disabled { color: $text_faint; }
-QMenu::separator { height: 1px; background: $border; margin: 5px 8px; }
+QMenu::separator { height: 1px; background: $line_soft; margin: 5px 8px; }
 QMenu::icon { padding-left: 8px; }
 
-QToolTip { background-color: $tooltip_bg; color: $text; border: 1px solid $tooltip_border; border-radius: $r10; padding: $pad7 $pad10; font-size: $small; }
+QToolTip { background-color: $tooltip_bg; color: $text; border: 1px solid $tooltip_border; border-radius: $r8; padding: $pad7 $pad10; font-size: $small; }
 
-QProgressBar#ReadProgress { background: $border; border: none; border-radius: 3px; min-height: 6px; max-height: 6px; }
+QProgressBar#ReadProgress { background: $card; border: none; border-radius: 3px; min-height: 6px; max-height: 6px; }
 QProgressBar#ReadProgress::chunk { background: $accent; border-radius: 3px; }
 
-#FindPanel { background: $panel; border: 1px solid $border; border-radius: $r14; }
+#FindPanel { background: $panel; border: 1px solid $border; border-radius: $r16; }
 #SettingsPanel { background: $panel; border-left: 1px solid $border; }
 #Toast { background: $card; border: 1px solid $border; border-radius: $r12; padding: $pad9 $pad16; }
 #Toast QLabel { color: $text; }
-QFrame#Card { background: $card; border: 1px solid $border; border-radius: $r12; }
+QFrame#Card { background: $card; border: none; border-radius: $r12; }
 QFrame#HLine { background: $border; border: none; }
 QFrame#VLine { background: $border; border: none; }
 QSplitter::handle { background: $border; }
@@ -434,11 +453,12 @@ QLabel#RowName { color: $text; }
 QLabel#RowCount { color: $text_dim; font-size: $small; }
 QFrame#BookRow[selected="true"] QLabel#RowName { color: $accent; font-weight: 600; }
 QFrame#BookRow[selected="true"] QLabel#RowCount { color: $accent; }
-QLabel#GroupLabel { color: $text_dim; font-size: $small; font-weight: 700; padding-left: 12px; padding-top: 4px; }
-QLabel#ResultRef { color: $accent; font-size: $small; font-weight: 700; }
+QLabel#GroupLabel { color: $text_dim; font-size: $small; font-weight: 600; padding-left: 14px; }
+QFrame#GroupCard { background: $page; border: 1px solid $border; border-radius: 12px; }
+QLabel#ResultRef { color: $accent; font-size: $small; font-weight: 600; }
 QLabel#ResultText { color: $text; }
-QFrame#BookmarkRow { background: $card; border: 1px solid $border; border-radius: $r12; }
-QFrame#BookmarkRow:hover { border-color: $accent; background: $card_hover; }
+QFrame#BookmarkRow { background: $card; border: none; border-radius: $r12; }
+QFrame#BookmarkRow:hover { background: $card_hover; }
 QListWidget#NavBooks { background: transparent; border: 1px solid $border; border-radius: $r10; padding: 4px; }
 QListWidget#NavBooks::item { padding: 7px 10px; border-radius: 6px; }
 QListWidget#NavBooks::item:disabled { color: $text_faint; }
@@ -457,7 +477,8 @@ def _ensure_qss_assets(pal: Palette) -> dict[str, str]:
         pass
 
     def save(name: str, icon_name: str, color: str, size: int) -> str:
-        path: Path = cache / f"{name}-{pal.id}.png"
+        # Цвет входит в имя файла: смена палитры не оставит старую иконку в кэше
+        path: Path = cache / f"{name}-{pal.id}-{color.lstrip('#')}.png"
         try:
             if not path.exists():
                 pm = icons.render_pixmap(icon_name, color, size, 2.0)
@@ -497,11 +518,12 @@ def build_qss(pal: Palette, scale: float, assets: dict[str, str]) -> str:
         "border": pal.border,
         "scroll": pal.scroll,
         "danger": pal.danger,
-        "body": px(13.5),
-        "small": px(11.5),
-        "btn": px(13.5),
+        "line_soft": _rgba(pal.text, 16 if pal.is_dark else 20),
+        "body": px(13),
+        "small": px(12),
+        "btn": px(13),
         "h1": px(22),
-        "h2": px(15.5),
+        "h2": px(15),
         "chipfont": px(12.5),
         "pad4": px(4),
         "pad6": px(6),
@@ -515,7 +537,7 @@ def build_qss(pal: Palette, scale: float, assets: dict[str, str]) -> str:
         "pad28": px(28),
         "r5": px(5),
         "r8": px(8),
-        "r9": px(9),
+        "r9": px(8),
         "r10": px(10),
         "r12": px(12),
         "r14": px(14),

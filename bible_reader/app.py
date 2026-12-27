@@ -12,10 +12,11 @@ from PySide6.QtCore import (
     QPointF,
     QPropertyAnimation,
     Qt,
+    QRectF,
     QTimer,
     Signal,
 )
-from PySide6.QtGui import QWheelEvent
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QWheelEvent
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
@@ -27,6 +28,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QMainWindow,
+    QMenu,
     QSlider,
     QSplitter,
     QVBoxLayout,
@@ -37,7 +39,7 @@ from . import canon, data, i18n, icons, search, settings as settings_mod, theme
 from .settings import Settings
 from .theme import Palette
 from .widgets.bookmarks import BookmarksDialog
-from .widgets.common import refresh_icons
+from .widgets.common import refresh_icons, round_menu
 from .widgets.find_panel import FindPanel
 from .widgets.footer import FooterBar
 from .widgets.navigator import NavigatorDialog
@@ -121,6 +123,37 @@ class Toast(QLabel):
         self.move(max(8, x), max(8, y))
 
 
+class PageCorners(QWidget):
+    """Накладка поверх текста: скругляет углы страницы со стороны боковой панели."""
+
+    RADIUS = 16
+
+    def __init__(self, parent: QWidget):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self._palette: Palette = theme.palette(theme.DEFAULT_THEME)
+
+    def set_palette(self, pal: Palette) -> None:
+        self._palette = pal
+        self.update()
+
+    def paintEvent(self, event):  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        w, h = self.width(), self.height()
+        if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+            p.translate(w, 0)
+            p.scale(-1, 1)
+        sheet = QPainterPath()
+        # правый край уведён за пределы виджета: скругляются только левые углы
+        sheet.addRoundedRect(QRectF(0.5, 0.5, w + 2 * self.RADIUS, h - 1), self.RADIUS, self.RADIUS)
+        outside = QPainterPath()
+        outside.addRect(QRectF(0, 0, w, h))
+        p.fillPath(outside.subtracted(sheet), QColor(self._palette.bg))
+        p.setPen(QPen(QColor(self._palette.border), 1))
+        p.drawPath(sheet)
+
+
 class ReaderArea(QWidget):
     """Область чтения: один или два ReaderPane + нижняя панель + тост."""
 
@@ -146,6 +179,8 @@ class ReaderArea(QWidget):
         self.footer = FooterBar(self)
         lay.addWidget(self.footer, 0)
 
+        self.corners = PageCorners(self)
+        self.splitter.installEventFilter(self)
         self.toast = Toast(self)
         self._sync_scroll = False
         self._syncing_scroll = False
@@ -156,6 +191,11 @@ class ReaderArea(QWidget):
             lambda value: self._on_scroll_value_changed(1, value)
         )
         self._install_wheel_forwarding()
+
+    def _place_corners(self) -> None:
+        self.corners.setGeometry(self.splitter.geometry())
+        self.corners.raise_()
+        self.toast.raise_()
 
     # ── синхронная прокрутка двух переводов ──
     def sync_scroll_active(self) -> bool:
@@ -237,6 +277,8 @@ class ReaderArea(QWidget):
         return self.pane_second if global_pos.x() >= second_left else self.pane_main
 
     def eventFilter(self, obj, event):  # noqa: N802
+        if obj is self.splitter and event.type() in (QEvent.Type.Resize, QEvent.Type.Move):
+            self._place_corners()
         if (
             event.type() == QEvent.Type.Wheel
             and isinstance(obj, QWidget)
@@ -325,7 +367,7 @@ class MainWindow(QMainWindow):
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
         self.setWindowTitle(s.app_title)
         self.setWindowIcon(icons.app_icon(self.settings.icon))
-        self.resize(1400, 900)
+        self.resize(1600, 900)
         self.setMinimumSize(1120, 640)
 
     def _setup_resize_handles(self) -> None:
@@ -408,6 +450,7 @@ class MainWindow(QMainWindow):
 
         self.sidebar.setVisible(self.settings.sidebar_open)
         self.topbar.set_sidebar_open(self.settings.sidebar_open)
+        self.reader_area.corners.setVisible(self.settings.sidebar_open)
         self.topbar.set_center_anchor_provider(self._topbar_anchor_x)
         self.reader_area.footer.set_center_anchor_provider(self._footer_anchor_x)
         self.reader_area.splitter.splitterMoved.connect(self._on_splitter_moved)
@@ -555,6 +598,7 @@ class MainWindow(QMainWindow):
         self._tooltip.set_palette(pal)
         self.topbar.apply_palette(pal)
         self.sidebar.apply_palette(pal)
+        self.reader_area.corners.set_palette(pal)
         self.find_panel.apply_palette(pal)
         self.settings_panel.apply_palette(pal)
         if self._bookmarks_dialog is not None:
@@ -696,22 +740,26 @@ class MainWindow(QMainWindow):
         self.topbar.set_parallel_checked(st.parallel)
         self.topbar.btn_bookmarks.setToolTip(s.bookmarks_tooltip)
 
+        rtl = self.layoutDirection() == Qt.LayoutDirection.RightToLeft
+        back, forward = ("→", "←") if rtl else ("←", "→")
         prev_ref = self.library.prev_chapter(st.translation, st.book, st.chapter)
         next_ref = self.library.next_chapter(st.translation, st.book, st.chapter)
         self.topbar.set_nav_enabled(prev_ref is not None, next_ref is not None)
         prev_label = None
         next_label = None
         if prev_ref is not None:
-            prev_label = f"←  {canon.BOOKS[prev_ref[0]].name(tlang)} {prev_ref[1]}"
+            prev_label = f"{back}  {canon.BOOKS[prev_ref[0]].name(tlang)} {prev_ref[1]}"
         if next_ref is not None:
-            next_label = f"{canon.BOOKS[next_ref[0]].name(tlang)} {next_ref[1]}  →"
+            next_label = f"{canon.BOOKS[next_ref[0]].name(tlang)} {next_ref[1]}  {forward}"
         counter = i18n.fill(
             s.chapter_counter, n=st.chapter, m=self.library.chapter_total(st.translation, st.book)
         )
         if self._sel_pane is not None and self._sel_verses:
             hints = i18n.fill(s.selection_hints, n=len(self._sel_verses))
         else:
-            hints = s.hints
+            # Постоянную строку подсказок по горячим клавишам не показываем:
+            # она нужна только когда есть выделение (контекстные действия).
+            hints = ""
         self.reader_area.footer.set_state(prev_label, next_label, counter, hints)
         self.setWindowTitle(f"{s.app_title} — {book.name(st.lang)} {st.chapter}")
 
@@ -814,6 +862,7 @@ class MainWindow(QMainWindow):
         st.sidebar_open = not st.sidebar_open
         self.sidebar.setVisible(st.sidebar_open)
         self.topbar.set_sidebar_open(st.sidebar_open)
+        self.reader_area.corners.setVisible(st.sidebar_open)
         self._sync_topbar_toggles()
         QTimer.singleShot(0, self._refresh_centering)
         self.schedule_save()
@@ -927,6 +976,7 @@ class MainWindow(QMainWindow):
         self._apply_icon()
         self.sidebar.setVisible(self.settings.sidebar_open)
         self.topbar.set_sidebar_open(self.settings.sidebar_open)
+        self.reader_area.corners.setVisible(self.settings.sidebar_open)
         self._sync_topbar_toggles()
         self._apply_theme(initial=True)
         self._sync_parallel_state()
@@ -1340,6 +1390,9 @@ class MainWindow(QMainWindow):
             return
         gx = bar.mapToGlobal(QPoint(0, 0)).x()
         edge = self.topbar.mapFromGlobal(QPoint(gx, 0)).x()
+        if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+            # панель справа: ширину считаем от правого края шапки
+            edge = self.topbar.width() - edge - bar.width()
         if edge > 150:
             self.topbar.set_sidebar_search_width(edge)
 
@@ -1391,7 +1444,16 @@ class MainWindow(QMainWindow):
 
     def eventFilter(self, obj, event):  # noqa: N802
         et = event.type()
+        # все меню, включая стандартные у полей ввода, — без квадратной рамки
+        if et == QEvent.Type.Polish and isinstance(obj, QMenu):
+            round_menu(obj)
         if et == QEvent.Type.ToolTip:
+            # Пока открыт выпадающий список или меню, подсказки не показываем:
+            # иначе они бегают за мышкой поверх пунктов списка.
+            # Событие съедаем (return True), чтобы не всплыла и системная подсказка.
+            if QApplication.activePopupWidget() is not None:
+                self._tooltip.hide_tip()
+                return True
             # свои «стеклянные» подсказки вместо системных прямоугольных
             if isinstance(obj, QWidget):
                 text = self._tooltip_text_for(obj)

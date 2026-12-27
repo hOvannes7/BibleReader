@@ -54,8 +54,8 @@ class NavigatorDialog(ThemedDialog):
         self.setModal(True)
         self.setWindowTitle(i18n.s(self._lang).nav_title)
         self.setWindowIcon(icons.app_icon(settings.icon))
-        self.resize(860 + 28, 590 + 28)
-        self.setMinimumSize(700 + 28, 460 + 28)
+        self.resize(860 + 64, 590 + 64)
+        self.setMinimumSize(700 + 64, 460 + 64)
 
         s = i18n.s(self._lang)
         self.root_layout.addWidget(self.make_header(s.nav_title))
