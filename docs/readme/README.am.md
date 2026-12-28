@@ -43,7 +43,7 @@ https://github.com/user-attachments/assets/79ec8776-d48f-4e51-9a9f-85eceeee6cc2
 
 1. Պահոցի էջի աջ մասում գտեք
    [**Releases**](https://github.com/hOvannes7/BibleReader/releases) բաժինը և բացեք այն։
-2. **Assets** բաժնում ներբեռնեք `BibleReader-2.2.0-windows-x64.zip` արխիվը։
+2. **Assets** բաժնում ներբեռնեք `BibleReader-2.2.1-windows-x64.zip` արխիվը։
 3. Քաղեք արխիվը ամբողջությամբ՝ ZIP-ի վրա աջ սեղմում → «Extract All…» →
    «Extract»։
 4. Քաղված պանակը տեղափոխեք հարմար վայր, օրինակ՝ «Փաստաթղթեր»։ Չհանեք դրանից

@@ -42,7 +42,7 @@ https://github.com/user-attachments/assets/79ec8776-d48f-4e51-9a9f-85eceeee6cc2
 
 1. На странице репозитория справа найдите раздел
    [**Releases**](https://github.com/hOvannes7/BibleReader/releases) и откройте его.
-2. В разделе **Assets** скачайте `BibleReader-2.2.0-windows-x64.zip`.
+2. В разделе **Assets** скачайте `BibleReader-2.2.1-windows-x64.zip`.
 3. Распакуйте архив целиком: правой кнопкой по ZIP → «Извлечь всё…» → «Извлечь».
 4. Перенесите распакованную папку куда удобно, например в «Документы». Не вынимайте
    из неё `_internal` и `data` — без них программа не заработает.

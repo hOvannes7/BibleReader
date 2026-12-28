@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/79ec8776-d48f-4e51-9a9f-85eceeee6cc2
 1. في صفحة المستودع، ابحث عن قسم
    [**Releases**](https://github.com/hOvannes7/BibleReader/releases) على اليمين
    وافتحه.
-2. في **Assets** نزّل الملف `BibleReader-2.2.0-windows-x64.zip`.
+2. في **Assets** نزّل الملف `BibleReader-2.2.1-windows-x64.zip`.
 3. استخرج الأرشيف بالكامل: انقر بزر الفأرة الأيمن على ZIP → «Extract All…» →
    «Extract».
 4. انقل المجلد المستخرج إلى المكان الذي تريده، مثل «المستندات». لا تُخرج

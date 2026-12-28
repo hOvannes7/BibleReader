@@ -43,7 +43,7 @@ https://github.com/user-attachments/assets/79ec8776-d48f-4e51-9a9f-85eceeee6cc2
 
 1. 在仓库页面右侧找到 [**Releases**](https://github.com/hOvannes7/BibleReader/releases)
    并打开它。
-2. 在 **Assets** 中下载 `BibleReader-2.2.0-windows-x64.zip`。
+2. 在 **Assets** 中下载 `BibleReader-2.2.1-windows-x64.zip`。
 3. 完整解压压缩包：右键 ZIP →“全部解压缩…”→“解压缩”。
 4. 将解压后的文件夹移到任意位置，例如“文档”。不要移除其中的 `_internal` 和
    `data`，否则程序无法启动。

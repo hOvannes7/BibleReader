@@ -43,7 +43,7 @@ The same steps in text:
 
 1. On the repository page, find [**Releases**](https://github.com/hOvannes7/BibleReader/releases)
    on the right and open it.
-2. Under **Assets**, download `BibleReader-2.2.0-windows-x64.zip`.
+2. Under **Assets**, download `BibleReader-2.2.1-windows-x64.zip`.
 3. Extract the archive completely: right-click the ZIP → “Extract All…” → “Extract”.
 4. Move the extracted folder wherever you like, for example to Documents. Keep
    `_internal` and `data` inside it — the app will not start without them.

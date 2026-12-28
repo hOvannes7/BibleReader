@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/79ec8776-d48f-4e51-9a9f-85eceeee6cc2
 
 1. Στη σελίδα του αποθετηρίου, στα δεξιά, βρείτε την ενότητα
    [**Releases**](https://github.com/hOvannes7/BibleReader/releases) και ανοίξτε την.
-2. Στο **Assets** κατεβάστε το `BibleReader-2.2.0-windows-x64.zip`.
+2. Στο **Assets** κατεβάστε το `BibleReader-2.2.1-windows-x64.zip`.
 3. Αποσυμπιέστε ολόκληρο το αρχείο: δεξί κλικ στο ZIP → «Αποσυμπίεση όλων…» →
    «Αποσυμπίεση».
 4. Μετακινήστε τον φάκελο όπου θέλετε, για παράδειγμα στα «Έγγραφα». Μην
