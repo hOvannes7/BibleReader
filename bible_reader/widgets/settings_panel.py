@@ -24,7 +24,7 @@ from .. import i18n, icons, theme
 from ..data import Library
 from ..settings import APP_VERSION, Settings
 from ..theme import Palette
-from .common import RoundedComboBox, SegmentedControl, icon_button, set_button_icon
+from .common import RoundedComboBox, SegmentedControl, WrapCheckBox, icon_button, set_button_icon
 
 
 class WheelSafeSlider(QSlider):
@@ -364,15 +364,15 @@ class SettingsPanel(QFrame):
         self._mode_seg.set_index(1 if self.settings.paragraph else 0)
         self._mode_seg.changed.connect(self._on_mode_changed)
         lay.addWidget(self._mode_seg)
-        self._check_numbers = QCheckBox(s.show_numbers, card)
+        self._check_numbers = WrapCheckBox(s.show_numbers, card)
         self._check_numbers.setChecked(self.settings.show_verse_numbers)
         self._check_numbers.toggled.connect(self._on_numbers_toggled)
         lay.addWidget(self._check_numbers)
-        self._check_zach = QCheckBox(s.show_zach, card)
+        self._check_zach = WrapCheckBox(s.show_zach, card)
         self._check_zach.setChecked(self.settings.show_zach)
         self._check_zach.toggled.connect(self._on_zach_toggled)
         lay.addWidget(self._check_zach)
-        self._check_sync_scroll = QCheckBox(s.sync_scroll, card)
+        self._check_sync_scroll = WrapCheckBox(s.sync_scroll, card)
         self._check_sync_scroll.setChecked(self.settings.sync_scroll)
         self._check_sync_scroll.toggled.connect(self._on_sync_scroll_toggled)
         lay.addWidget(self._check_sync_scroll)

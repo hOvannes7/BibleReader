@@ -8,6 +8,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPalette
 from PySide6.QtWidgets import (
     QButtonGroup,
+    QCheckBox,
     QComboBox,
     QDialog,
     QFrame,
@@ -25,6 +26,46 @@ from PySide6.QtWidgets import (
 
 from .. import icons
 from ..theme import Palette
+
+
+class WrapCheckBox(QCheckBox):
+    """Галочка с переносом подписи: сам QCheckBox переносить по ширине не умеет."""
+
+    INDICATOR_SPACE = 36  # квадрат галочки и отступы вокруг него
+
+    def __init__(self, text: str, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self._full = text
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self._wrap()
+
+    def setText(self, text: str) -> None:  # noqa: N802
+        self._full = text
+        self._wrap()
+
+    def _wrap(self) -> None:
+        room = self.width() - self.INDICATOR_SPACE
+        fm = self.fontMetrics()
+        lines = [""]
+        for word in self._full.split():
+            candidate = f"{lines[-1]} {word}".strip()
+            if lines[-1] and fm.horizontalAdvance(candidate) > room:
+                lines.append(word)
+            else:
+                lines[-1] = candidate
+        wrapped = "\n".join(lines)
+        if wrapped != self.text():
+            super().setText(wrapped)
+            self.updateGeometry()
+
+    def resizeEvent(self, event):  # noqa: N802
+        super().resizeEvent(event)
+        self._wrap()
+
+    def changeEvent(self, event):  # noqa: N802
+        super().changeEvent(event)
+        if event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            self._wrap()
 
 
 def round_menu(menu: QWidget) -> None:

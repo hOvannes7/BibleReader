@@ -49,8 +49,8 @@ class BookRow(QFrame):
         self.count_label.setToolTip(count_text)
         self.count_label.setObjectName("RowCount")
         self.count_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        lay.addWidget(self.name_label)
-        lay.addStretch(1)
+        self.name_label.setWordWrap(True)
+        lay.addWidget(self.name_label, 1)
         lay.addWidget(self.count_label)
 
     def set_selected(self, selected: bool) -> None:
